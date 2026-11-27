@@ -618,19 +618,60 @@ bool contains_command_prefix(const Document &document,
 
 int main(int argc, char **argv) {
   LuaModuleGuard lua_module_guard;
-  if (argc < 3 || argc > 4) {
+  const auto usage = [&]() {
     std::cerr << "Usage: " << argv[0]
-              << " <recipe.rec> <definitions.def> [rule]\n";
-    return 2;
+              << " [--def <definitions.def>] <recipe.rec> [rule]\n";
+  };
+
+  std::string recipe_path;
+  std::string definitions_path;
+  std::string rule_name;
+  bool def_option_seen = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string argument = argv[i];
+    if (argument == "--def") {
+      if (def_option_seen || i + 1 >= argc) {
+        std::cerr << "--def requires one definitions file\n";
+        usage();
+        return 2;
+      }
+      definitions_path = argv[++i];
+      def_option_seen = true;
+    } else if (argument.rfind("--def=", 0) == 0) {
+      if (def_option_seen) {
+        std::cerr << "--def was specified more than once\n";
+        usage();
+        return 2;
+      }
+      definitions_path = argument.substr(6);
+      def_option_seen = true;
+    } else if (!argument.empty() && argument[0] == '-') {
+      std::cerr << "unknown option: " << argument << '\n';
+      usage();
+      return 2;
+    } else if (recipe_path.empty()) {
+      recipe_path = argument;
+    } else if (!def_option_seen && definitions_path.empty()) {
+      definitions_path = argument;
+    } else if (rule_name.empty()) {
+      rule_name = argument;
+    } else {
+      usage();
+      return 2;
+    }
   }
 
-  const std::string recipe_path = argv[1];
-  const std::string definitions_path = argv[2];
+  if (recipe_path.empty()) {
+    std::cerr << "a recipe file is required\n";
+    usage();
+    return 2;
+  }
   if (std::filesystem::path(recipe_path).extension() != ".rec") {
     std::cerr << "recipe file must have a .rec extension: " << recipe_path << '\n';
     return 2;
   }
-  if (std::filesystem::path(definitions_path).extension() != ".def") {
+  if (!definitions_path.empty() &&
+      std::filesystem::path(definitions_path).extension() != ".def") {
     std::cerr << "definitions file must have a .def extension: "
               << definitions_path << '\n';
     return 2;
@@ -648,10 +689,15 @@ int main(int argc, char **argv) {
 
   std::unordered_set<std::string> active_includes;
   auto recipe = parse_document(parser.get(), recipe_path, active_includes);
-  auto definitions =
-      parse_document(parser.get(), definitions_path, active_includes);
-  if (!recipe || !definitions) {
+  if (!recipe) {
     return 1;
+  }
+  auto definitions = std::make_unique<Document>();
+  if (!definitions_path.empty()) {
+    definitions = parse_document(parser.get(), definitions_path, active_includes);
+    if (!definitions) {
+      return 1;
+    }
   }
 
   const auto executable_path = resolve_executable_path(argv[0]);
@@ -668,7 +714,7 @@ int main(int argc, char **argv) {
   if (!modules.initialize_builtin_lua()) {
     return 1;
   }
-  treecc_set_rule_v1(argc == 4 ? argv[3] : "default");
+  treecc_set_rule_v1(rule_name.empty() ? "default" : rule_name.c_str());
   if (!modules.load_builtin_lua_handlers(executable_path.parent_path() /
                                              "actions.lua",
                                          "")) {

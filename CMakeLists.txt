@@ -116,6 +116,27 @@ if(BUILD_TESTING)
     )
   endif()
   add_test(
+    NAME cli_without_definitions
+    COMMAND "$<TARGET_FILE:treecc>"
+      "${CMAKE_CURRENT_SOURCE_DIR}/sample.rec"
+  )
+  set_tests_properties(cli_without_definitions PROPERTIES
+    PASS_REGULAR_EXPRESSION "sdcc::source: main"
+    ENVIRONMENT
+      "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
+  )
+  add_test(
+    NAME cli_def_option
+    COMMAND "$<TARGET_FILE:treecc>"
+      --def "${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/functions.def"
+      "${CMAKE_CURRENT_SOURCE_DIR}/sample.rec"
+  )
+  set_tests_properties(cli_def_option PROPERTIES
+    PASS_REGULAR_EXPRESSION "functions\\.def: syntax OK"
+    ENVIRONMENT
+      "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
+  )
+  add_test(
     NAME include_commands
     COMMAND "$<TARGET_FILE:treecc>"
       "${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/include_commands.rec"

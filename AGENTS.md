@@ -5,9 +5,12 @@ before changing the parser, SDCC handlers, or the actions module.
 
 ## CLI
 
-* `treecc <recipe.rec> <definitions.def> [rule]`
-* The optional third argument selects an action rule and defaults to `default`.
-* The recipe and definitions files must have `.rec` and `.def` extensions.
+* `treecc [--def <definitions.def>] <recipe.rec> [rule]`
+* Definitions are optional; without `--def`, no definitions file is read.
+* A trailing positional definitions file is still accepted for compatibility.
+* The optional rule argument selects an action rule and defaults to `default`.
+* The recipe file must have a `.rec` extension; a definitions file, when given,
+  must have a `.def` extension.
 
 ## Global includes
 

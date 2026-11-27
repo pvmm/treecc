@@ -50,11 +50,14 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Run TreeCC with a recipe (`.rec`) followed by a definitions file (`.def`):
+Run TreeCC with a recipe (`.rec`) and, optionally, a definitions file (`.def`):
 
 ```sh
-build/treecc sample.rec functions.def [rule]
+build/treecc [--def functions.def] sample.rec [rule]
 ```
+
+Definitions are only read when `--def` is supplied. A trailing positional
+definitions file is still accepted for compatibility.
 
 The optional `rule` selects an action rule from the recipe's `actions` block;
 it defaults to `default`. Rules are executed after the recipe is parsed.
