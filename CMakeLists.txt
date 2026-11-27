@@ -276,6 +276,21 @@ if(BUILD_TESTING)
       "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
   )
   add_test(
+    NAME msxgl_recipe
+    COMMAND "${CMAKE_COMMAND}"
+      "-DTREECC_EXECUTABLE=$<TARGET_FILE:treecc>"
+      "-DRECIPE=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/msxgl_recipe.rec"
+      "-DMSXGL_RECIPE=${CMAKE_CURRENT_SOURCE_DIR}/lib/msxgl.rec"
+      "-DDEFINITIONS=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/functions.def"
+      "-DWORKING_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/msxgl-recipe"
+      "-DFUNCTION_DIR=${CMAKE_CURRENT_SOURCE_DIR}/lib/msxgl/functions"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/test/check_msxgl_rec.cmake"
+  )
+  set_tests_properties(msxgl_recipe PROPERTIES
+    ENVIRONMENT
+      "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
+  )
+  add_test(
     NAME sdcc_optional_includes
     COMMAND "${CMAKE_COMMAND}"
       "-DTREECC_EXECUTABLE=$<TARGET_FILE:treecc>"

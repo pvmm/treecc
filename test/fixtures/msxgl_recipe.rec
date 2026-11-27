@@ -1,0 +1,7 @@
+project "MSXGL recipe test"
+
+ruleset {
+  "sdcc-4.2.0": sdcc
+}
+
+include "../../lib/msxgl.rec"
