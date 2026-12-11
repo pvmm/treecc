@@ -294,6 +294,23 @@ local function read_contents_value(node, owner)
     if not path or path.type ~= "string" or not path.value then
       error("contents .INCLUDE requires a string file name")
     end
+    local destinations = {}
+    if owner.filename then
+      table.insert(destinations, owner.filename)
+    end
+    for _, destination in ipairs(owner.append_to or {}) do
+      table.insert(destinations, destination)
+    end
+    for _, destination in ipairs(owner.output_to or {}) do
+      table.insert(destinations, destination)
+    end
+    for _, destination in ipairs(destinations) do
+      if destination == path.value then
+        error("contents .INCLUDE `" .. path.value ..
+          "` cannot be the same as append-to/output-to destination")
+      end
+    end
+    owner.contents_include = path.value
     return read_contents_file(path.value)
   end
   return nil
@@ -316,6 +333,10 @@ end
 local function add_destination(function_object, list_name, path, label)
   if not path then
     error("sdcc::" .. label .. " requires a path")
+  end
+  if function_object.contents_include == path then
+    error("sdcc::function destination `" .. path ..
+      "` cannot be the same as contents .INCLUDE")
   end
   for _, existing in ipairs(function_object.append_to) do
     if existing == path then
@@ -503,6 +524,10 @@ end
 local function add_source_destination(source_object, path, mode, label)
   if not path then
     error("sdcc::source " .. label .. " requires a path")
+  end
+  if source_object.contents_include == path then
+    error("sdcc::source destination `" .. path ..
+      "` cannot be the same as contents .INCLUDE")
   end
   if source_object.filename and source_object.filename ~= path then
     error("sdcc::source destination `" .. path ..

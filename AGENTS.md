@@ -89,7 +89,8 @@ For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later
   least one destination is required.
 * `contents` may be an inline blob or `.INCLUDE("<file name>")`. The file is
   read relative to the recipe that contains the command and is interpolated
-  with the same variables as inline contents.
+  with the same variables as inline contents. The included file path must not
+  be the same as any `append-to` or `output-to` destination.
 * `attributes` accepts `.OPTIONAL`, `.SIZE`, and `.NOOVERWRITE`.
   `.NOOVERWRITE` makes any `output-to` destination fail if the target file
   already exists.
