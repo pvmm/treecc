@@ -496,6 +496,7 @@ sdcc::function BIOS_SetHookCallback {
 }
 
 sdcc::function BIOS_SetKeyClick {
+  includes [ "variables/bios/bios_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void BIOS_SetKeyClick(bool enable);"
   append-to "./msxgl/functions.c"
@@ -868,7 +869,7 @@ sdcc::function Draw_FillBox {
 }
 
 sdcc::function Draw_Line {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "types/vdp/command_line.h" ]
   attributes [ .OPTIONAL ]
   signature "void Draw_Line(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
@@ -2180,6 +2181,13 @@ sdcc::function VDP_CommandCustomR36 {
   signature "void VDP_CommandCustomR36(const VDP_Command36* data);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandCustomR36.c")
+}
+
+sdcc::function VDP_CommandLINE {
+  attributes [ .OPTIONAL ]
+  signature "void VDP_CommandLINE(u16 dx, u16 dy, u16 nx, u16 ny, u8 col, u8 arg, u8 op);"
+  append-to "./msxgl/functions.c"
+  contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandLINE.c")
 }
 
 sdcc::function VDP_CommandReadLoop {

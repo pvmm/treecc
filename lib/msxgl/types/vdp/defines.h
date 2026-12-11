@@ -31,3 +31,28 @@
 #ifndef VDP_SPRITE_SIZE_16
 #define VDP_SPRITE_SIZE_16			0x02
 #endif
+
+// VDP command argument bits
+#ifndef VDP_ARG_DIY_DOWN
+#define VDP_ARG_DIY_DOWN			0
+#endif
+#ifndef VDP_ARG_DIY_UP
+#define VDP_ARG_DIY_UP				8
+#endif
+#ifndef VDP_ARG_DIX_RIGHT
+#define VDP_ARG_DIX_RIGHT			0
+#endif
+#ifndef VDP_ARG_DIX_LEFT
+#define VDP_ARG_DIX_LEFT			4
+#endif
+#ifndef VDP_ARG_MAJ_H
+#define VDP_ARG_MAJ_H				0
+#endif
+#ifndef VDP_ARG_MAJ_V
+#define VDP_ARG_MAJ_V				1
+#endif
+
+// VDP command codes (subset)
+#ifndef VDP_CMD_LINE
+#define VDP_CMD_LINE				0x70
+#endif
