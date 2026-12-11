@@ -5,7 +5,7 @@ ruleset {
 }
 
 sdcc::source left {
-  filename "trim/left.c"
+  output-to "trim/left.c"
   trim-contents "left"
   delimiters [ "{{" "}}" ]
   contents {{
@@ -14,7 +14,7 @@ sdcc::source left {
 }
 
 sdcc::source right {
-  filename "trim/right.c"
+  output-to "trim/right.c"
   trim-contents "right"
   delimiters [ "{{" "}}" ]
   contents {{
@@ -23,7 +23,7 @@ sdcc::source right {
 }
 
 sdcc::source both {
-  filename "trim/both.c"
+  output-to "trim/both.c"
   trim-contents "both"
   delimiters [ "{{" "}}" ]
   contents {{

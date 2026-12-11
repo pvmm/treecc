@@ -201,7 +201,9 @@ pass `--no-std-crt0` to SDCC.
 
 ### Source scope (`sdcc::source`)
 
-* A source has an ID and creates the file named by `filename`.
+* A source has an ID and must declare a destination with `output-to` or
+  `append-to` (`filename` is accepted as a legacy alias for `output-to`).
+  `output-to` creates/overwrites the file; `append-to` appends to it.
 * `include-dirs`, `library-dirs`, `includes`, `delimiters`, `contents`,
   `trim-contents`, and `contents-interpolation` are stored in the source scope.
 * `includes` is a string list. Each item is emitted as an `#include ...` line
@@ -220,8 +222,8 @@ pass `--no-std-crt0` to SDCC.
   closing the source scope. The generated file is compiled with SDCC into
   `out/<basename>.rel` (no linking); include directories are passed with `-I`.
 * The generated `out/<basename>.lst` is scanned for `_USED_<name>` symbols. A
-  function's language is remembered from its `append-to` path: a `.c` path means
-  C, anything else means assembly. Each match produces
+  function's language is remembered from its `append-to`/`output-to` path: a
+  `.c` path means C, anything else means assembly. Each match produces
   `#define _USED_<name>_FUNCTION 1` in `out/defs.h` only for C functions and
   `.define _USED_<name>_FUNCTION /1/` in `out/defs.asm` only for assembly
   functions.
@@ -229,7 +231,7 @@ pass `--no-std-crt0` to SDCC.
 ### Commands
 
 * `sdcc::compile <source-id>` finds the `sdcc::source` with that ID and calls
-  `sdcc -m<target>` with the source's `filename`, producing
+  `sdcc -m<target>` with the source's output file, producing
   `out/<basename>.rel` and updating `out/defs.h` and `out/defs.asm` from the
   `.lst`.
 * `sdcc::link <source-id-or-.rel>` invokes `sdcc -m<target>` with the source's

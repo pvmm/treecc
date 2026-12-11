@@ -41,7 +41,7 @@ sdcc::function print_from_c {
 }
 
 sdcc::source main {
-	filename "main.c"
+	output-to "main.c"
 	include-dirs [ "." "./include" ]
 	library-dirs [ "./libs" ]
 	variable $romfile "main.rom"

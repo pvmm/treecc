@@ -5,7 +5,7 @@ ruleset {
 }
 
 sdcc::source main {
-  filename "nested/main.c"
+  output-to "nested/main.c"
   include-dirs [ "." "./include" ]
   library-dirs [ "./lib" "../lib" ]
   variable $name "Pedro"

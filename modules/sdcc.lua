@@ -500,14 +500,31 @@ local function collect_contents(node, function_object)
   end
 end
 
+local function add_source_destination(source_object, path, mode, label)
+  if not path then
+    error("sdcc::source " .. label .. " requires a path")
+  end
+  if source_object.filename and source_object.filename ~= path then
+    error("sdcc::source destination `" .. path ..
+      "` conflicts with `" .. source_object.filename .. "`")
+  end
+  if source_object.output_mode and source_object.output_mode ~= mode then
+    error("sdcc::source destination `" .. path ..
+      "` cannot be used by both append-to and output-to")
+  end
+  source_object.filename = path
+  source_object.output_mode = mode
+  print("sdcc::source " .. label .. ": " .. path)
+end
+
 local function collect_source_metadata(node, source_object)
   if node.type == "function_call" then
-    if node.name == "filename" then
-      source_object.filename = node.args[1] and node.args[1].value
-      if not source_object.filename then
-        error("filename command requires a string")
-      end
-      print("source filename: " .. source_object.filename)
+    if node.name == "filename" or node.name == "output-to" then
+      add_source_destination(source_object,
+        node.args[1] and node.args[1].value, "wb", "output-to")
+    elseif node.name == "append-to" then
+      add_source_destination(source_object,
+        node.args[1] and node.args[1].value, "ab", "append-to")
     elseif node.name == "include-dirs" or node.name == "library-dirs" then
       local list = node.args[1]
       if not list or list.type ~= "list" then
@@ -660,7 +677,7 @@ end
 
 local function write_source_file(source_object)
   if not source_object.filename then
-    error("sdcc::source requires a filename")
+    error("sdcc::source requires output-to or append-to")
   end
   local directories_created, directory_error =
     treecc.create_parent_directories(source_object.filename)
@@ -687,10 +704,12 @@ local function write_source_file(source_object)
     content = content .. table.concat(signatures, "\n") .. "\n"
   end
   content = content .. source_object.contents
-  local output, open_error = io.open(source_object.filename, "wb")
+  local mode = source_object.output_mode or "wb"
+  local output, open_error = io.open(source_object.filename, mode)
   if not output then
+    local action = mode == "ab" and "appending" or "writing"
     error("could not open `" .. source_object.filename ..
-      "` for writing: " .. open_error)
+      "` for " .. action .. ": " .. open_error)
   end
   local written, write_error = output:write(content)
   if not written then
@@ -703,7 +722,8 @@ local function write_source_file(source_object)
     error("could not finish writing `" .. source_object.filename ..
       "`: " .. close_error)
   end
-  print("sdcc::source file: created " .. source_object.filename)
+  local action = mode == "ab" and "appended" or "created"
+  print("sdcc::source file: " .. action .. " " .. source_object.filename)
 end
 
 local function source_basename(filename)

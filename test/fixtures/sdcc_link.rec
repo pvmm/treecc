@@ -27,7 +27,7 @@ void from_c(void) {
 }
 
 sdcc::source main {
-  filename "main.c"
+  output-to "main.c"
   delimiters [ "{{" "}}" ]
   contents {{
 int main(void) {
