@@ -152,6 +152,14 @@ function `.c` compilations during linking.
 For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later `sdcc::link`
 pass `--no-std-crt0` to SDCC.
 
+### Output prefix
+
+`sdcc::output-prefix "<path>"` prepends a prefix to `output-to` and `append-to`
+destinations in `sdcc::source` and `sdcc::function` (including included `.rec`
+files). It also controls where generated artifacts (`translations.h/.asm`,
+`defs.h/.asm`, `.rel/.lst/.ihx`) are written. Absolute destination paths are not
+prefixed. `.INCLUDE(...)` content paths are input paths and are not prefixed.
+
 ### Function scope (`sdcc::function`)
 
 * A function has an ID, optional `attributes`, optional `signature`,

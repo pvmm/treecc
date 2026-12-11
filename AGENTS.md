@@ -55,6 +55,15 @@ passes them to SDCC.
 For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later
 `sdcc::link` pass `--no-std-crt0` to SDCC.
 
+### Output prefix
+
+`sdcc::output-prefix "<path>"` sets a prefix prepended to `output-to` and
+`append-to` destinations in `sdcc::source` and `sdcc::function` (including
+commands in included `.rec` files). It also controls where generated `out`
+artifacts (`translations.h/.asm`, `defs.h/.asm`, `.rel/.lst/.ihx`) are written.
+Absolute destination paths are not prefixed. `.INCLUDE(...)` content paths are
+input paths and are not prefixed.
+
 ### Source scope (`sdcc::source`)
 
 * A source has an ID and must declare a destination with `output-to` or

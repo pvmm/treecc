@@ -8,13 +8,14 @@ ruleset {
 
 sdcc::target z80
 sdcc::link_opt [ --no-std-crt0 ]
+sdcc::output-prefix "./out/"
 
 sdcc::function print_from_asm {
 	variable $name "Pedro"
 	debug "Hello, $name!"
 	//constant BLAH=1                                 // define a constant to be used in assembly
 	//sdcc::language assembly                         // optional because file type ends in ".asm")
-	attributes [ .OPTIONAL .SIZE ]                  // if ".OPTIONAL" is set, function usage is verified and may not be included in compilation
+	attributes [ .OPTIONAL .SIZE ]                    // if ".OPTIONAL" is set, function usage is verified and may not be included in compilation
 	delimiters [ "---------------" ]
 	signature "void $sdcc::function(char* s);"
 	contents:
@@ -34,16 +35,17 @@ $sdcc::function:
 
 sdcc::function print_from_c {
 	signature "void $sdcc::function(char* s);"
-	attributes [ .OPTIONAL ]
-	delimiters [ "---------------" ]
+	attributes [ .OPTIONAL ]              // attribute .NOOVERWRITE return error if output-to file already exists
 	contents: .INCLUDE("print_from_c.c")
 	append-to "stdio.c"                   // file to append code to.
+	//output-to "my_print.c"               // or file to generate.
 }
 
 sdcc::source main {
 	output-to "main.c"
 	include-dirs [ "." "./include" ]
 	library-dirs [ "./libs" ]
+	includes [ "types.h" ]
 	variable $romfile "main.rom"
 
 	delimiters [ "{{" "}}" ]
@@ -67,6 +69,7 @@ actions {
 		sdcc::clean
 	}
 	default {
+		sdcc::compile-opt --std-c23
 		sdcc::compile main                      // compile .c into .rel
 		sdcc::link main                         // link all .rel files into .ihx file
 		sdcc::ihx2rom main $main::romfile       // convert .ihx file into .rom file

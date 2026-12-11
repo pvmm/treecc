@@ -183,7 +183,7 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/functions.def"
   )
   set_tests_properties(sdcc_source_filename PROPERTIES
-    PASS_REGULAR_EXPRESSION "sdcc::source output-to: main.c"
+    PASS_REGULAR_EXPRESSION "sdcc::source output-to: \\./out/main.c"
     ENVIRONMENT
       "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
   )
@@ -233,7 +233,7 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/functions.def"
   )
   set_tests_properties(sdcc_append_to PROPERTIES
-    PASS_REGULAR_EXPRESSION "sdcc::append-to: received [./include/]*stdio\\.asm"
+    PASS_REGULAR_EXPRESSION "sdcc::append-to: received \\./out/stdio\\.asm"
     ENVIRONMENT
       "PATH=${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fake-bin;HOME=${CMAKE_CURRENT_BINARY_DIR}/no-config-home"
   )

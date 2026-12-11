@@ -53,6 +53,7 @@ end
 
 local sdcc_executable
 local sdcc_target
+local output_prefix = ""
 
 local fallback_sdcc_directory = "/usr/libexec/sdcc"
 
@@ -316,6 +317,24 @@ local function read_contents_value(node, owner)
   return nil
 end
 
+local function prefixed_path(path)
+  if output_prefix == "" or path:match("^/") then
+    return path
+  end
+  return output_prefix .. path
+end
+
+local function output_dir()
+  if output_prefix ~= "" then
+    return output_prefix
+  end
+  return "out/"
+end
+
+local function out_path(name)
+  return output_dir() .. name
+end
+
 local function is_c_function(function_object)
   for _, path in ipairs(function_object.append_to) do
     if path:lower():match("%.c$") then
@@ -338,29 +357,30 @@ local function add_destination(function_object, list_name, path, label)
     error("sdcc::function destination `" .. path ..
       "` cannot be the same as contents .INCLUDE")
   end
+  local resolved = prefixed_path(path)
   for _, existing in ipairs(function_object.append_to) do
-    if existing == path then
+    if existing == resolved then
       if list_name == "output_to" then
-        error("sdcc::function destination `" .. path ..
+        error("sdcc::function destination `" .. resolved ..
           "` cannot be used by both append-to and output-to")
       end
-      error("sdcc::function destination `" .. path ..
+      error("sdcc::function destination `" .. resolved ..
         "` is already used by append-to")
     end
   end
   for _, existing in ipairs(function_object.output_to) do
-    if existing == path then
+    if existing == resolved then
       if list_name == "append_to" then
-        error("sdcc::function destination `" .. path ..
+        error("sdcc::function destination `" .. resolved ..
           "` cannot be used by both append-to and output-to")
       end
-      error("sdcc::function destination `" .. path ..
+      error("sdcc::function destination `" .. resolved ..
         "` is already used by output-to")
     end
   end
-  table.insert(function_object[list_name], path)
+  table.insert(function_object[list_name], resolved)
   function_object.language = is_c_function(function_object) and "c" or "asm"
-  print("sdcc::" .. label .. ": received " .. path)
+  print("sdcc::" .. label .. ": received " .. resolved)
 end
 
 local function collect_destinations(node, function_object)
@@ -505,12 +525,12 @@ local function collect_contents(node, function_object)
         ".globl " .. function_object.name .. "\n" .. function_object.contents
     end
     local include_lines = function_object.language == "c"
-      and "#include \"out/defs.h\"\n"
-      or ".include \"out/defs.asm\"\n"
+      and "#include \"" .. out_path("defs.h") .. "\"\n"
+      or ".include \"" .. out_path("defs.asm") .. "\"\n"
     if is_optional then
       include_lines = include_lines .. (function_object.language == "c"
-        and "#include \"out/translations.h\"\n"
-        or ".include \"out/translations.asm\"\n")
+        and "#include \"" .. out_path("translations.h") .. "\"\n"
+        or ".include \"" .. out_path("translations.asm") .. "\"\n")
     end
     function_object.contents = include_lines .. function_object.contents
     print("sdcc::contents: received " .. function_object.contents)
@@ -525,21 +545,23 @@ local function add_source_destination(source_object, path, mode, label)
   if not path then
     error("sdcc::source " .. label .. " requires a path")
   end
-  if source_object.contents_include == path then
-    error("sdcc::source destination `" .. path ..
+  local resolved = prefixed_path(path)
+  if source_object.contents_include == path or
+     source_object.contents_include == resolved then
+    error("sdcc::source destination `" .. resolved ..
       "` cannot be the same as contents .INCLUDE")
   end
-  if source_object.filename and source_object.filename ~= path then
-    error("sdcc::source destination `" .. path ..
+  if source_object.filename and source_object.filename ~= resolved then
+    error("sdcc::source destination `" .. resolved ..
       "` conflicts with `" .. source_object.filename .. "`")
   end
   if source_object.output_mode and source_object.output_mode ~= mode then
-    error("sdcc::source destination `" .. path ..
+    error("sdcc::source destination `" .. resolved ..
       "` cannot be used by both append-to and output-to")
   end
-  source_object.filename = path
+  source_object.filename = resolved
   source_object.output_mode = mode
-  print("sdcc::source " .. label .. ": " .. path)
+  print("sdcc::source " .. label .. ": " .. resolved)
 end
 
 local function collect_source_metadata(node, source_object)
@@ -643,7 +665,7 @@ local function restore_variables(saved)
 end
 
 local function write_translations_header()
-  local path = "out/translations.h"
+  local path = out_path("translations.h")
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
@@ -671,7 +693,7 @@ local function write_translations_header()
 end
 
 local function write_translations_assembly()
-  local path = "out/translations.asm"
+  local path = out_path("translations.asm")
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
@@ -724,7 +746,7 @@ local function write_source_file(source_object)
       content = content .. "#include \"" .. include .. "\"\n"
     end
   end
-  content = content .. "#include \"out/translations.h\"\n"
+  content = content .. "#include \"" .. out_path("translations.h") .. "\"\n"
   if #signatures > 0 then
     content = content .. table.concat(signatures, "\n") .. "\n"
   end
@@ -757,9 +779,8 @@ local function source_basename(filename)
 end
 
 local function compile_source(source_object)
-  local out_dir = "out"
   local base = source_basename(source_object.filename)
-  local rel_path = out_dir .. "/" .. base .. ".rel"
+  local rel_path = out_path(base .. ".rel")
   local directories_created, directory_error =
     treecc.create_parent_directories(rel_path)
   if not directories_created then
@@ -793,7 +814,7 @@ local function compile_source(source_object)
       "` (exit " .. tostring(exit_code) .. "): " .. output)
   end
   print("sdcc::source compiled: " .. rel_path)
-  return out_dir .. "/" .. base .. ".lst"
+  return out_path(base .. ".lst")
 end
 
 local function write_used_defs(lst_path)
@@ -860,10 +881,10 @@ local function write_used_defs(lst_path)
     print("sdcc::defs: " .. path .. " [" .. table.concat(symbols, ", ") .. "]")
   end
 
-  write_defs_file("out/defs.h", "c", "#pragma once\n", "", function(symbol)
+  write_defs_file(out_path("defs.h"), "c", "#pragma once\n", "", function(symbol)
     return "#define " .. symbol .. " 1"
   end)
-  write_defs_file("out/defs.asm", "asm",
+  write_defs_file(out_path("defs.asm"), "asm",
     ".ifndef _DEFS_ASM_INCLUDED\n.define _DEFS_ASM_INCLUDED /1/\n",
     ".endif\n",
     function(symbol)
@@ -909,7 +930,7 @@ local function link_source(parameter)
   local rel_path
   local base
   if parameter:lower():match("%.rel$") then
-    rel_path = parameter:match("[/\\]") and parameter or ("out/" .. parameter)
+    rel_path = parameter:match("[/\\]") and parameter or (out_path(parameter))
     base = source_basename(parameter)
   else
     local source_object
@@ -923,10 +944,10 @@ local function link_source(parameter)
       error("sdcc::link: unknown sdcc::source `" .. parameter .. "`")
     end
     base = source_basename(source_object.filename)
-    rel_path = "out/" .. base .. ".rel"
+    rel_path = out_path(base .. ".rel")
   end
 
-  local ihx_path = "out/" .. base .. ".ihx"
+  local ihx_path = out_path(base .. ".ihx")
   local directories_created, directory_error =
     treecc.create_parent_directories(ihx_path)
   if not directories_created then
@@ -962,7 +983,7 @@ local function link_source(parameter)
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then
         local function_base = source_basename(path)
-        local function_rel = "out/" .. function_base .. "_c.rel"
+        local function_rel = out_path(function_base .. "_c.rel")
         local created, create_error =
           treecc.create_parent_directories(function_rel)
         if not created then
@@ -986,7 +1007,7 @@ local function link_source(parameter)
         table.insert(inputs, function_rel)
       elseif path:lower():match("%.asm$") then
         local function_base = source_basename(path)
-        local function_rel = "out/" .. function_base .. ".rel"
+        local function_rel = out_path(function_base .. ".rel")
         local created, create_error = treecc.create_parent_directories(function_rel)
         if not created then
           error("could not create parent directories for `" .. function_rel ..
@@ -1175,7 +1196,7 @@ return {
       error("sdcc::append-to must be inside sdcc::function")
     end
     add_destination(current_function, "append_to", path, "append-to")
-    write_function_output(current_function, path, "ab")
+    write_function_output(current_function, prefixed_path(path), "ab")
   end,
 
   ["sdcc::output-to"] = function(command)
@@ -1184,7 +1205,7 @@ return {
       error("sdcc::output-to must be inside sdcc::function")
     end
     add_destination(current_function, "output_to", path, "output-to")
-    write_function_output(current_function, path, "wb")
+    write_function_output(current_function, prefixed_path(path), "wb")
   end,
 
   ["sdcc::target"] = function(command)
@@ -1194,6 +1215,15 @@ return {
     end
     sdcc_target = target
     print("sdcc::target: " .. target)
+  end,
+
+  ["sdcc::output-prefix"] = function(command)
+    local prefix = command.args[1] and command.args[1].value
+    if not prefix then
+      error("sdcc::output-prefix requires a string")
+    end
+    output_prefix = prefix
+    print("sdcc::output-prefix: " .. output_prefix)
   end,
 
   ["sdcc::clean"] = function()
