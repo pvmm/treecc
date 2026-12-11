@@ -71,7 +71,7 @@ actions {
 		sdcc::clean
 	}
 	default {
-		sdcc::compile-opt --std-c23
+		sdcc::compile-opt --std-sdcc99
 		sdcc::compile main                      // compile .c into .rel
 		sdcc::link main                         // link all .rel files into .ihx file
 		sdcc::ihx2rom main $main::romfile       // convert .ihx file into .rom file

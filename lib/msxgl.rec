@@ -1,7 +1,7 @@
 // Generated from lib/msxgl/functions.
 // Include this file after the SDCC ruleset has been loaded.
 
-sdcc::function-includes [ "types/core.h" ]
+sdcc::function-includes [ "types/core.h", "types/vdp/vaddr.h", "types/vdp/defines.h", "types/color/color.h" ]
 
 // bios.h
 sdcc::function BIOS_ApplyBorder {
@@ -391,7 +391,7 @@ sdcc::function BIOS_IsSpriteOverScan {
 
 sdcc::function BIOS_PlayPSG {
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_PlayPSG(const BIOS_QCB* qcb);"
+  signature "bool BIOS_PlayPSG();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_PlayPSG.c")
 }
@@ -551,6 +551,7 @@ sdcc::function BIOS_SetSpriteColor {
 }
 
 sdcc::function BIOS_SetSpriteData {
+  includes [ "types/bios/BIOS_SpriteAttributes.h" ]
   attributes [ .OPTIONAL ]
   signature "void BIOS_SetSpriteData(u8 id, const BIOS_SpriteAttributes* attrs);"
   append-to "./msxgl/functions.c"
@@ -833,6 +834,7 @@ sdcc::function RTC_WriteRaw {
 
 // compress.h
 sdcc::function RLEp_UnpackToRAM {
+  includes [ "types/compress/rlep.h" ]
   attributes [ .OPTIONAL ]
   signature "u16 RLEp_UnpackToRAM(const u8* src, u8* dst RLEP_FIXSIZE_PARAM);"
   append-to "./msxgl/functions.c"
@@ -2019,6 +2021,7 @@ sdcc::function Poke16 {
 }
 
 sdcc::function Sys_CheckSlot {
+  includes [ "types/system/system.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Sys_CheckSlot(CheckSlotCallback cb);"
   append-to "./msxgl/functions.c"
@@ -2160,6 +2163,7 @@ sdcc::function VDP_ClearVRAM {
 }
 
 sdcc::function VDP_CommandCustomR32 {
+  includes [ "types/vdp/command.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandCustomR32(const VDP_Command* data);"
   append-to "./msxgl/functions.c"
@@ -2167,6 +2171,7 @@ sdcc::function VDP_CommandCustomR32 {
 }
 
 sdcc::function VDP_CommandCustomR36 {
+  includes [ "types/vdp/command.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandCustomR36(const VDP_Command36* data);"
   append-to "./msxgl/functions.c"
