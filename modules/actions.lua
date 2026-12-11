@@ -52,6 +52,15 @@ return {
     print("variable: " .. name.value .. " = " .. tostring(value.value))
   end,
 
+  eol = function(command)
+    local value = command.args[1] and command.args[1].value
+    if value ~= "lf" and value ~= "crlf" and value ~= "native" then
+      error("eol requires lf, crlf, or native")
+    end
+    _G.treecc_eol = value
+    print("eol: " .. value)
+  end,
+
   actions = function(command)
     local context = command.args[1]
     if not context or context.type ~= "context" then

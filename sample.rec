@@ -10,6 +10,8 @@ sdcc::target z80
 sdcc::link_opt [ --no-std-crt0 ]
 sdcc::output-prefix "./out/"
 
+eol crlf
+
 sdcc::function print_from_asm {
 	variable $name "Pedro"
 	debug "Hello, $name!"

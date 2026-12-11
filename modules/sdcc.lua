@@ -821,6 +821,24 @@ local function write_translations_assembly()
   print("sdcc::translations: " .. path)
 end
 
+local function normalize_eol(content)
+  local eol = _G.treecc_eol
+  if not eol then
+    return content
+  end
+  local nl = "\n"
+  if eol == "crlf" then
+    nl = "\r\n"
+  elseif eol == "native" then
+    nl = package.config:sub(1, 1) == "\\" and "\r\n" or "\n"
+  end
+  content = content:gsub("\r\n", "\n"):gsub("\r", "\n")
+  if nl ~= "\n" then
+    content = content:gsub("\n", nl)
+  end
+  return content
+end
+
 local function write_source_file(source_object)
   if not source_object.filename then
     error("sdcc::source requires output-to or append-to")
@@ -850,6 +868,7 @@ local function write_source_file(source_object)
     content = content .. table.concat(signatures, "\n") .. "\n"
   end
   content = content .. source_object.contents
+  content = normalize_eol(content)
   local mode = source_object.output_mode or "wb"
   local output, open_error = io.open(source_object.filename, mode)
   if not output then
@@ -1127,6 +1146,7 @@ local function link_source(parameter)
   print("sdcc::linked: " .. ihx_path)
 end
 
+
 local function write_function_output(function_object, path, mode)
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
@@ -1145,6 +1165,7 @@ local function write_function_output(function_object, path, mode)
   else
     content = include_lines .. content
   end
+  content = normalize_eol(content)
 
   local output, open_error = io.open(path, mode)
   if not output then
