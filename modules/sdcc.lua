@@ -909,8 +909,7 @@ local function compile_source(source_object)
   local ok, reason, status = handle:close()
   if ok ~= true then
     local exit_code = status or reason or "unknown"
-    error("SDCC compilation failed for `" .. source_object.filename ..
-      "` (exit " .. tostring(exit_code) .. "): " .. output)
+    error("sdcc module failed (exit " .. tostring(exit_code) .. "):\n" .. output)
   end
   print("sdcc::source compiled: " .. rel_path)
   return out_path(base .. ".lst")
@@ -1016,8 +1015,7 @@ local function run_external(command, description)
   local ok, reason, status = handle:close()
   if ok ~= true then
     local exit_code = status or reason or "unknown"
-    error(description .. " failed (exit " .. tostring(exit_code) .. "): " ..
-      output)
+    error("sdcc module failed (exit " .. tostring(exit_code) .. "):\n" .. output)
   end
 end
 
