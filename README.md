@@ -185,15 +185,14 @@ prefixed. `.INCLUDE(...)` content paths are input paths and are not prefixed.
   modes); such conflicts fail the run.
 * Destination extension determines language: `.c` is C, anything else (such as
   `.asm`) is assembly. Language is inferred from all declared destinations.
-* Function contents always start with a defs include: `#include "out/defs.h"`
-  for C and `.include "out/defs.asm"` for assembly (valid ASxxxx syntax), placed
-  before any `.OPTIONAL` usage guard.
-* With `.OPTIONAL`, a translations include follows the defs include:
-  `#include "out/translations.h"` for C or
-  `.include "out/translations.asm"` for assembly. Registering an optional
-  function also generates `out/translations.asm`, containing one
-  `.define <name> /__USED_<name>/` line per optional function. The double
-  underscore matches SDCC's C-to-assembly mangling of `_USED_<name>`.
+* For each destination file, defs and translations are included once at the
+  beginning the first time the file is written during a run (`#include
+  "out/defs.h"` / `#include "out/translations.h"` for C, `.include
+  "out/defs.asm"` / `.include "out/translations.asm"` for assembly). Subsequent
+  `append-to` writes to the same file append only the function content.
+* When an optional function is registered, `out/translations.asm` is generated
+  with one `.define <name> /__USED_<name>/` line per optional function. The
+  double underscore matches SDCC's C-to-assembly mangling of `_USED_<name>`.
 * Assembly functions emit `.globl <name>` before their label so the symbol is
   exported to the linker; keyword substitution renames it to `__USED_<name>`.
 * When `.OPTIONAL` is enabled, the contents are enclosed in a usage guard:

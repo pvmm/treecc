@@ -111,15 +111,15 @@ input paths and are not prefixed.
   (or repeated in conflicting modes); such conflicts fail the run.
 * A `.c` destination means C, anything else (for example `.asm`) means assembly.
   Language is inferred from all declared destinations.
-* Function contents always start with a defs include: `#include "out/defs.h"`
-  for C and `.include "out/defs.asm"` for assembly (valid ASxxxx syntax). Both
-  includes are placed before any `.OPTIONAL` guard.
-* With `.OPTIONAL`, a translations include is added immediately after the defs
-  include: `#include "out/translations.h"` for C and
-  `.include "out/translations.asm"` for assembly. When an optional function is
-  registered, `out/translations.asm` is generated with one
-  `.define <name> /__USED_<name>/` line per optional function. The double
-  underscore matches SDCC's C-to-assembly symbol mangling of `_USED_<name>`.
+* For each destination file, TreeCC includes defs and translations once at the
+  beginning the first time the file is written during a run: `#include
+  "out/defs.h"` / `#include "out/translations.h"` for C and `.include
+  "out/defs.asm"` / `.include "out/translations.asm"` for assembly. Subsequent
+  `append-to` writes to the same file append only the function content.
+* When an optional function is registered, `out/translations.asm` is generated
+  with one `.define <name> /__USED_<name>/` line per optional function. The
+  double underscore matches SDCC's C-to-assembly symbol mangling of
+  `_USED_<name>`.
 * Assembly functions emit `.globl <name>` before their label so the symbol is
   exported to the linker; keyword substitution renames it to `__USED_<name>`.
 * With `.OPTIONAL`, contents are wrapped in a usage guard:

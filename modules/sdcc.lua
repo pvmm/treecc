@@ -102,6 +102,7 @@ local used_symbol_languages = {}
 local translations = {}
 local translations_asm = {}
 local has_optional_function = false
+local appended_output_files = {}
 local attributes = {
   [".OPTIONAL"] = true,
   [".SIZE"] = true,
@@ -525,14 +526,11 @@ local function collect_contents(node, function_object)
         ".globl " .. function_object.name .. "\n" .. function_object.contents
     end
     local include_lines = function_object.language == "c"
-      and "#include \"" .. out_path("defs.h") .. "\"\n"
-      or ".include \"" .. out_path("defs.asm") .. "\"\n"
-    if is_optional then
-      include_lines = include_lines .. (function_object.language == "c"
-        and "#include \"" .. out_path("translations.h") .. "\"\n"
-        or ".include \"" .. out_path("translations.asm") .. "\"\n")
-    end
-    function_object.contents = include_lines .. function_object.contents
+      and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
+           "#include \"" .. out_path("translations.h") .. "\"\n")
+      or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
+           ".include \"" .. out_path("translations.asm") .. "\"\n")
+    function_object.include_lines = include_lines
     print("sdcc::contents: received " .. function_object.contents)
   end
 
@@ -1038,12 +1036,23 @@ local function write_function_output(function_object, path, mode)
       directory_error)
   end
 
+  local content = function_object.contents
+  local include_lines = function_object.include_lines or ""
+  if mode == "ab" then
+    if not appended_output_files[path] then
+      appended_output_files[path] = true
+      content = include_lines .. content
+    end
+  else
+    content = include_lines .. content
+  end
+
   local output, open_error = io.open(path, mode)
   if not output then
     local action = mode == "ab" and "appending" or "writing"
     error("could not open `" .. path .. "` for " .. action .. ": " .. open_error)
   end
-  local written, write_error = output:write(function_object.contents)
+  local written, write_error = output:write(content)
   if not written then
     output:close()
     error("could not write to `" .. path .. "`: " .. write_error)
