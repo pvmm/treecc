@@ -352,7 +352,7 @@ local function copy_function_include(path)
     local resolved = resolve_recipe_path(path)
     input = io.open(resolved, "rb")
     if not input then
-      error("could not open include `" .. path .. "`")
+      error("could not open include `" .. path .. "` (resolved to `" .. resolved .. "`)")
     end
     source = resolved
   end

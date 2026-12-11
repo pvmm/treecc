@@ -543,41 +543,42 @@ bool dispatch_commands(TSNode node, const std::string &source,
                     static_cast<std::uint32_t>(source.size())) != 0) {
           std::cerr << path << ':' << ts_node_start_point(node).row + 1
                     << ": command `" << name << "` failed\n";
-          success = false;
+          return false;
         }
         handled_actions = name == "actions";
       } else if (name.find("::") != std::string::npos) {
         std::cerr << path << ':' << ts_node_start_point(node).row + 1
                   << ": no loaded module registered command `" << name
                   << "`\n";
-        success = false;
+        return false;
       }
     }
   }
 
   if (!handled_actions) {
     for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
-      success =
-          dispatch_commands(ts_node_child(node, i), source, modules, path) &&
-          success;
+      if (!dispatch_commands(ts_node_child(node, i), source, modules, path)) {
+        return false;
+      }
     }
   }
   return success;
 }
 
 bool dispatch_commands(const Document &document, const ModuleManager &modules) {
-  bool success = true;
   for (const auto &item : document.items) {
     if (item.included) {
-      success = dispatch_commands(*item.included, modules) && success;
+      if (!dispatch_commands(*item.included, modules)) {
+        return false;
+      }
     } else {
-      success =
-          dispatch_commands(item.node, document.source, modules,
-                            document.path) &&
-          success;
+      if (!dispatch_commands(item.node, document.source, modules,
+                             document.path)) {
+        return false;
+      }
     }
   }
-  return success;
+  return true;
 }
 
 bool contains_command_prefix(TSNode node, const std::string &source,
