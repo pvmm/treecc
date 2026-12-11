@@ -1,3 +1,6 @@
+#ifndef CORE_TYPES_DECL
+#define CORE_TYPES_DECL
+
 //
 // core types
 //
@@ -17,3 +20,5 @@ typedef uint32_t u32;
 #define __FASTCALL					__z88dk_fastcall
 #define __PRESERVES					__preserves_regs
 #define __NAKED						__naked
+
+#endif // CORE_TYPES_DECL
