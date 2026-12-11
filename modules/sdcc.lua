@@ -870,6 +870,15 @@ local function write_source_file(source_object)
     end
   end
   content = content .. "#include \"" .. out_path("translations.h") .. "\"\n"
+  local seen_function_includes = {}
+  for _, function_object in ipairs(functions) do
+    for _, include in ipairs(function_object.includes or {}) do
+      if not seen_function_includes[include] then
+        seen_function_includes[include] = true
+        content = content .. format_include_line(include, "c")
+      end
+    end
+  end
   if #signatures > 0 then
     content = content .. table.concat(signatures, "\n") .. "\n"
   end
