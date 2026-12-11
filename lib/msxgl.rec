@@ -1406,7 +1406,7 @@ sdcc::function Print_DrawBox {
 
 sdcc::function Print_DrawChar {
   attributes [ .OPTIONAL ]
-  signature "else Print_DrawChar(*str);"
+  signature "void Print_DrawChar(u8 chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawChar.c")
 }
@@ -1705,7 +1705,7 @@ sdcc::function Print_SetFontData {
 
 sdcc::function Print_SetFontEx {
   attributes [ .OPTIONAL ]
-  signature "else Print_SetFontEx(font[0] >> 4, font[0] & 0x0F, font[1] >> 4, font[1] & 0x0F, font[2], font[3], font+4);"
+  signature "void Print_SetFontEx(u8 patternX, u8 patternY, u8 sizeX, u8 sizeY, u8 firstChr, u8 lastChr, const u8* patterns);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetFontEx.c")
 }
@@ -1800,7 +1800,7 @@ sdcc::function Print_SetVRAMFont {
 
 sdcc::function Print_Space {
   attributes [ .OPTIONAL ]
-  signature "else Print_Space(void);"
+  signature "void Print_Space(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Space.c")
 }
@@ -2660,7 +2660,7 @@ sdcc::function VDP_SetBlinkTime2 {
 
 sdcc::function VDP_SetColor {
   attributes [ .OPTIONAL ]
-  signature "else VDP_SetColor(COLOR_DARK_RED);"
+  signature "void VDP_SetColor(u8 color);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetColor.c")
 }
@@ -2765,7 +2765,7 @@ sdcc::function VDP_SetLayoutTableEx {
 
 sdcc::function VDP_SetLineCount {
   attributes [ .OPTIONAL ]
-  signature "else VDP_SetLineCount(VDP_LINE_192);"
+  signature "void VDP_SetLineCount(u8 lines);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetLineCount.c")
 }
