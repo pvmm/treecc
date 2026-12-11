@@ -2,11 +2,15 @@
 
 #include <stdarg.h>
 #include <stdint.h>
+#include <stdbool.h>
 
-// Boolean
-typedef unsigned char				bool;	// 8 bits boolean type
+// Boolean (MSXgl conventions)
+#ifndef TRUE
 #define TRUE						(1)
+#endif
+#ifndef FALSE
 #define FALSE						(0)
+#endif
 
 #define TOGGLE(a)					(a) = !(a)
 #define IS_TRUE(a)					((a) != FALSE)
@@ -40,8 +44,11 @@ typedef void (*callback)(void);
 
 // SDCC attributes / calling conventions
 #ifndef __FASTCALL
-#define __FASTCALL					__sdcccall(1)
+#define __FASTCALL					__z88dk_fastcall
 #endif
 #ifndef __PRESERVES
-#define __PRESERVES(...)			__preserves_regs(__VA_ARGS__)
+#define __PRESERVES					__preserves_regs
+#endif
+#ifndef __NAKED
+#define __NAKED						__naked
 #endif
