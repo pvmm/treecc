@@ -351,10 +351,16 @@ local function copy_function_include(path)
   if not input then
     local resolved = resolve_recipe_path(path)
     input = io.open(resolved, "rb")
-    if not input then
-      error("could not open include `" .. path .. "` (resolved to `" .. resolved .. "`)")
+    if input then
+      source = resolved
+    else
+      local msxgl_resolved = resolve_recipe_path("msxgl/" .. path)
+      input = io.open(msxgl_resolved, "rb")
+      if not input then
+        error("could not open include `" .. path .. "` (resolved to `" .. resolved .. "`)")
+      end
+      source = msxgl_resolved
     end
-    source = resolved
   end
   local content = input:read("*a")
   input:close()
