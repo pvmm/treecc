@@ -257,11 +257,7 @@ local function extract_contents(blob_text, delimiters)
   return value
 end
 
-local function read_contents_file(path)
-  if not path or path == "" then
-    error("contents .INCLUDE requires a file name")
-  end
-
+local function resolve_recipe_path(path)
   local resolved = path
   local recipe_path = treecc.path and treecc.path() or ""
   if recipe_path ~= "" then
@@ -270,7 +266,15 @@ local function read_contents_file(path)
       resolved = directory .. path
     end
   end
+  return resolved
+end
 
+local function read_contents_file(path)
+  if not path or path == "" then
+    error("contents .INCLUDE requires a file name")
+  end
+
+  local resolved = resolve_recipe_path(path)
   local file, open_error = io.open(resolved, "r")
   if not file then
     error("could not open contents include `" .. path .. "`: " ..
@@ -335,6 +339,47 @@ end
 
 local function out_path(name)
   return output_dir() .. name
+end
+
+local function copy_function_include(path)
+  if not path or path == "" then
+    error("include requires a file name")
+  end
+
+  local source = path
+  local input = io.open(source, "rb")
+  if not input then
+    local resolved = resolve_recipe_path(path)
+    input = io.open(resolved, "rb")
+    if not input then
+      error("could not open include `" .. path .. "`")
+    end
+    source = resolved
+  end
+  local content = input:read("*a")
+  input:close()
+  if not content then
+    error("could not read include `" .. path .. "`")
+  end
+
+  local destination = out_path("includes/" .. path)
+  local directories_created, directory_error =
+    treecc.create_parent_directories(destination)
+  if not directories_created then
+    error("could not create parent directories for `" .. destination .. "`: " ..
+      directory_error)
+  end
+  local output, open_error = io.open(destination, "wb")
+  if not output then
+    error("could not open `" .. destination .. "` for writing: " .. open_error)
+  end
+  local written, write_error = output:write(content)
+  output:close()
+  if not written then
+    error("could not write to `" .. destination .. "`: " .. write_error)
+  end
+  print("sdcc::include: copied " .. source .. " -> " .. destination)
+  return destination
 end
 
 local function is_c_function(function_object)
@@ -460,7 +505,8 @@ local function collect_includes(node, owner)
       end
     end
     for _, value in ipairs(values) do
-      table.insert(owner.includes, value)
+      local destination = copy_function_include(value)
+      table.insert(owner.includes, destination)
     end
     print("sdcc::includes: [" .. table.concat(owner.includes, ", ") .. "]")
   end
