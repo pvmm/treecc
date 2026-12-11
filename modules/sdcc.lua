@@ -104,6 +104,7 @@ local translations = {}
 local translations_asm = {}
 local has_optional_function = false
 local appended_output_files = {}
+local file_function_includes = {}
 local attributes = {
   [".OPTIONAL"] = true,
   [".SIZE"] = true,
@@ -511,8 +512,7 @@ local function collect_includes(node, owner)
       end
     end
     for _, value in ipairs(values) do
-      local destination = copy_function_include(value)
-      table.insert(owner.includes, destination)
+      table.insert(owner.includes, value)
     end
     print("sdcc::includes: [" .. table.concat(owner.includes, ", ") .. "]")
   end
@@ -1275,6 +1275,26 @@ return {
       collect_attributes(context, function_object)
       collect_delimiters(context, function_object)
       collect_includes(context, function_object)
+      local key = (treecc.path and treecc.path()) or ""
+      local merged = {}
+      local seen = {}
+      for _, value in ipairs(file_function_includes[key] or {}) do
+        if not seen[value] then
+          seen[value] = true
+          merged[#merged + 1] = value
+        end
+      end
+      for _, value in ipairs(function_object.includes) do
+        if not seen[value] then
+          seen[value] = true
+          merged[#merged + 1] = value
+        end
+      end
+      function_object.includes = {}
+      for _, value in ipairs(merged) do
+        function_object.includes[#function_object.includes + 1] =
+          copy_function_include(value)
+      end
       collect_trim_contents(context, function_object)
       collect_contents_interpolation(context, function_object)
       collect_contents(context, function_object)
@@ -1372,6 +1392,24 @@ return {
     print("sdcc::output-prefix: " .. output_prefix)
   end,
 
+
+  ["sdcc::function-includes"] = function(command)
+    local list = command.args[1]
+    if not list or list.type ~= "list" then
+      error("sdcc::function-includes requires a list")
+    end
+    local key = (treecc.path and treecc.path()) or ""
+    local values = file_function_includes[key] or {}
+    for _, argument in ipairs(list.children) do
+      local value = argument.children[1]
+      if not value or value.type ~= "string" then
+        error("sdcc::function-includes entries must be strings")
+      end
+      values[#values + 1] = value.value
+    end
+    file_function_includes[key] = values
+    print("sdcc::function-includes: [" .. table.concat(values, ", ") .. "]")
+  end,
 
   ["sdcc::clean"] = function()
     print("sdcc::clean: recognized")
