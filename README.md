@@ -155,8 +155,9 @@ pass `--no-std-crt0` to SDCC.
 ### Function scope (`sdcc::function`)
 
 * A function has an ID, optional `attributes`, optional `signature`,
-  `delimiters`, required `contents`, and one or more `append-to` paths.
-  A missing `contents` node fails the run.
+  `delimiters`, required `contents`, and one or more destinations via
+  `append-to` and/or `output-to`. Missing `contents` fails the run, and at
+  least one destination is required.
 * `contents` can be an inline delimited blob or `.INCLUDE("<file name>")`, for
   example `contents: .INCLUDE("print_from_c.c")`. The file is read relative to
   the recipe containing the command and is interpolated like inline contents.
@@ -168,8 +169,12 @@ pass `--no-std-crt0` to SDCC.
   generated `sdcc::source` file (for example,
   `signature "void $sdcc::function(char* s);"`).
 * `append-to` opens the path in append mode, creates missing parent directories,
-  and writes the function's extracted contents. The path extension determines
-  the language: `.c` is C, anything else (such as `.asm`) is assembly.
+  and writes the function's extracted contents. `output-to` creates/overwrites
+  the target file with the function contents. The same destination path cannot
+  be used by both `append-to` and `output-to` (or repeated in conflicting
+  modes); such conflicts fail the run.
+* Destination extension determines language: `.c` is C, anything else (such as
+  `.asm`) is assembly. Language is inferred from all declared destinations.
 * Function contents always start with a defs include: `#include "out/defs.h"`
   for C and `.include "out/defs.asm"` for assembly (valid ASxxxx syntax), placed
   before any `.OPTIONAL` usage guard.

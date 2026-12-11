@@ -304,25 +304,53 @@ local function is_c_function(function_object)
       return true
     end
   end
+  for _, path in ipairs(function_object.output_to) do
+    if path:lower():match("%.c$") then
+      return true
+    end
+  end
   return false
 end
 
-local function append_asm_source(function_object, path)
+local function add_destination(function_object, list_name, path, label)
   if not path then
-    error("sdcc::append-to requires a path")
+    error("sdcc::" .. label .. " requires a path")
   end
-  table.insert(function_object.append_to, path)
+  for _, existing in ipairs(function_object.append_to) do
+    if existing == path then
+      if list_name == "output_to" then
+        error("sdcc::function destination `" .. path ..
+          "` cannot be used by both append-to and output-to")
+      end
+      error("sdcc::function destination `" .. path ..
+        "` is already used by append-to")
+    end
+  end
+  for _, existing in ipairs(function_object.output_to) do
+    if existing == path then
+      if list_name == "append_to" then
+        error("sdcc::function destination `" .. path ..
+          "` cannot be used by both append-to and output-to")
+      end
+      error("sdcc::function destination `" .. path ..
+        "` is already used by output-to")
+    end
+  end
+  table.insert(function_object[list_name], path)
   function_object.language = is_c_function(function_object) and "c" or "asm"
-  print("sdcc::append-to: received " .. path)
+  print("sdcc::" .. label .. ": received " .. path)
 end
 
-local function collect_asm_sources(node, function_object)
+local function collect_destinations(node, function_object)
   if node.type == "function_call" and node.name == "append-to" then
     local path = node.args[1] and node.args[1].value
-    append_asm_source(function_object, path)
+    add_destination(function_object, "append_to", path, "append-to")
+  elseif node.type == "function_call" and node.name == "output-to" then
+    local path = node.args[1] and node.args[1].value
+    add_destination(function_object, "output_to", path, "output-to")
   end
   for _, child in ipairs(node.children) do
-    collect_asm_sources(child, function_object)
+    collect_destinations(child, function_object)
   end
 end
 
@@ -935,7 +963,7 @@ local function link_source(parameter)
   print("sdcc::linked: " .. ihx_path)
 end
 
-local function write_asm_source(function_object, path)
+local function write_function_output(function_object, path, mode)
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
@@ -943,9 +971,10 @@ local function write_asm_source(function_object, path)
       directory_error)
   end
 
-  local output, open_error = io.open(path, "ab")
+  local output, open_error = io.open(path, mode)
   if not output then
-    error("could not open `" .. path .. "` for appending: " .. open_error)
+    local action = mode == "ab" and "appending" or "writing"
+    error("could not open `" .. path .. "` for " .. action .. ": " .. open_error)
   end
   local written, write_error = output:write(function_object.contents)
   if not written then
@@ -1011,6 +1040,7 @@ return {
       name = name,
       language = "asm",
       append_to = {},
+      output_to = {},
       current_attributes = {},
       delimiters = {},
       trim_contents = nil,
@@ -1029,7 +1059,7 @@ return {
     local succeeded, failure = pcall(function()
       process_context(context)
       collect_signature(context, function_object)
-      collect_asm_sources(context, function_object)
+      collect_destinations(context, function_object)
       collect_attributes(context, function_object)
       collect_delimiters(context, function_object)
       collect_trim_contents(context, function_object)
@@ -1038,8 +1068,14 @@ return {
       if not function_object.has_contents then
         error("sdcc::function requires contents")
       end
+      if #function_object.append_to == 0 and #function_object.output_to == 0 then
+        error("sdcc::function requires append-to or output-to")
+      end
+      for _, path in ipairs(function_object.output_to) do
+        write_function_output(function_object, path, "wb")
+      end
       for _, path in ipairs(function_object.append_to) do
-        write_asm_source(function_object, path)
+        write_function_output(function_object, path, "ab")
       end
     end)
     variables[variable_name] = previous_value
@@ -1075,11 +1111,17 @@ return {
     if not current_function then
       error("sdcc::append-to must be inside sdcc::function")
     end
-    if not path then
-      error("sdcc::append-to requires a path")
+    add_destination(current_function, "append_to", path, "append-to")
+    write_function_output(current_function, path, "ab")
+  end,
+
+  ["sdcc::output-to"] = function(command)
+    local path = command.args[1] and command.args[1].value
+    if not current_function then
+      error("sdcc::output-to must be inside sdcc::function")
     end
-    append_asm_source(current_function, path)
-    write_asm_source(current_function, path)
+    add_destination(current_function, "output_to", path, "output-to")
+    write_function_output(current_function, path, "wb")
   end,
 
   ["sdcc::target"] = function(command)
