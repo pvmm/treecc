@@ -93,6 +93,7 @@ bootstrap()
 
 local functions = {}
 local sources = {}
+local compile_options = {}
 local link_options = {}
 local variables = {}
 local used_symbols = {}
@@ -696,6 +697,9 @@ local function compile_source(source_object)
   if sdcc_target then
     command = command .. " -m" .. sdcc_target
   end
+  for _, option in ipairs(compile_options) do
+    command = command .. " " .. shell_quote(option)
+  end
   for _, include_dir in ipairs(source_object.include_dirs) do
     command = command .. " -I" .. shell_quote(include_dir)
   end
@@ -894,6 +898,9 @@ local function link_source(parameter)
         local compile_command = shell_quote(sdcc_executable) .. " -c"
         if sdcc_target then
           compile_command = compile_command .. " -m" .. sdcc_target
+        end
+        for _, option in ipairs(compile_options) do
+          compile_command = compile_command .. " " .. shell_quote(option)
         end
         for _, include_dir in ipairs(include_dirs) do
           compile_command = compile_command .. " -I" .. shell_quote(include_dir)
@@ -1110,6 +1117,47 @@ return {
 
   ["sdcc::ihx2rom"] = function()
     print("sdcc::ihx2rom: recognized")
+  end,
+
+  ["sdcc::compileopt"] = function(command)
+    local values = {}
+    for _, argument in ipairs(command.args) do
+      local value = argument
+      if argument.type == "argument" then
+        value = argument.children[1]
+      end
+      if not value or not value.value then
+        error("sdcc::compileopt requires option values")
+      end
+      table.insert(values, value.value)
+    end
+    if #values == 0 then
+      error("sdcc::compileopt requires at least one option")
+    end
+    for _, value in ipairs(values) do
+      table.insert(compile_options, value)
+    end
+    print("sdcc::compileopt: [" .. table.concat(values, ", ") .. "]")
+  end,
+  ["sdcc::compile-opt"] = function(command)
+    local values = {}
+    for _, argument in ipairs(command.args) do
+      local value = argument
+      if argument.type == "argument" then
+        value = argument.children[1]
+      end
+      if not value or not value.value then
+        error("sdcc::compile-opt requires option values")
+      end
+      table.insert(values, value.value)
+    end
+    if #values == 0 then
+      error("sdcc::compile-opt requires at least one option")
+    end
+    for _, value in ipairs(values) do
+      table.insert(compile_options, value)
+    end
+    print("sdcc::compile-opt: [" .. table.concat(values, ", ") .. "]")
   end,
 
   ["sdcc::link_opt"] = function(command)

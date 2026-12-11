@@ -142,7 +142,11 @@ and finally falls back to `/usr/libexec/sdcc/sdcc`.
 `sdcc::target <name>` sets the active compiler target. All subsequent SDCC
 compilations use `-m<name>` (for example, `sdcc::target z80` produces `-mz80`).
 
-### Link options
+### Compile and link options
+
+`sdcc::compileopt <option> ...` (or `sdcc::compile-opt`) registers extra SDCC
+compile options. They are passed to source compilations and to generated
+function `.c` compilations during linking.
 
 `sdcc::link_opt [ <option> ... ]` registers additional SDCC link parameters.
 For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later `sdcc::link`
@@ -191,15 +195,20 @@ pass `--no-std-crt0` to SDCC.
 ### Source scope (`sdcc::source`)
 
 * A source has an ID and creates the file named by `filename`.
-* `include-dirs` and `library-dirs` lists, `delimiters`, `contents`,
+* `include-dirs`, `library-dirs`, `includes`, `delimiters`, `contents`,
   `trim-contents`, and `contents-interpolation` are stored in the source scope.
+* `includes` is a string list. Each item is emitted as an `#include ...` line
+  before everything else in the generated source, including
+  `out/translations.h`. Bare names are quoted; `"..."` and `<...>` values are
+  kept as written.
 * `trim-contents` accepts `left`, `right`, or `both` and removes whitespace from
   the selected ends of contents in source and function scopes.
 * `contents-interpolation` accepts `true` or `false`; it defaults to `true`.
   Setting it to `false` preserves variable references in source and function
   contents.
-* Every generated source begins with `#include "out/translations.h"`, followed
-  by any function signatures and then the source contents.
+* Every generated source begins with configured `includes` (if any), then
+  `#include "out/translations.h"`, followed by any function signatures and then
+  the source contents.
 * Compilation is triggered by the `sdcc::compile <source-id>` action, not by
   closing the source scope. The generated file is compiled with SDCC into
   `out/<basename>.rel` (no linking); include directories are passed with `-I`.
