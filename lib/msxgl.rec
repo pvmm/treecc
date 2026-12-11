@@ -20,21 +20,21 @@ sdcc::function BIOS_ApplyColor {
 
 sdcc::function BIOS_Beep {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_Beep();"
+  signature "void BIOS_Beep(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_Beep.c")
 }
 
 sdcc::function BIOS_ClearScreen {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_ClearScreen();"
+  signature "void BIOS_ClearScreen(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_ClearScreen.c")
 }
 
 sdcc::function BIOS_ClearSprites {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_ClearSprites();"
+  signature "void BIOS_ClearSprites(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_ClearSprites.c")
 }
@@ -55,7 +55,7 @@ sdcc::function BIOS_CopyToVRAM {
 
 sdcc::function BIOS_DisableScreen {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_DisableScreen();"
+  signature "void BIOS_DisplayScreen(bool enable) { if (enable) BIOS_EnableScreen(); else BIOS_DisableScreen();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_DisableScreen.c")
 }
@@ -69,7 +69,7 @@ sdcc::function BIOS_DisplayScreen {
 
 sdcc::function BIOS_EnableScreen {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_EnableScreen(bool enable);"
+  signature "void BIOS_DisplayScreen(bool enable) { if (enable) BIOS_EnableScreen();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_EnableScreen.c")
 }
@@ -90,7 +90,7 @@ sdcc::function BIOS_FillVRAM {
 
 sdcc::function BIOS_GetCPUMode {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetCPUMode();"
+  signature "u8 BIOS_GetCPUMode(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetCPUMode.c")
 }
@@ -104,14 +104,14 @@ sdcc::function BIOS_GetCharAddress {
 
 sdcc::function BIOS_GetCharacter {
   attributes [ .OPTIONAL ]
-  signature "c8 BIOS_GetCharacter();"
+  signature "c8 BIOS_GetCharacter(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetCharacter.c")
 }
 
 sdcc::function BIOS_GetFontAddress {
   attributes [ .OPTIONAL ]
-  signature "u16 BIOS_GetFontAddress();"
+  signature "u16 BIOS_GetFontAddress(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetFontAddress.c")
 }
@@ -139,7 +139,7 @@ sdcc::function BIOS_GetKeyboardMatrix {
 
 sdcc::function BIOS_GetMSXVersion {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetMSXVersion();"
+  signature "u8 BIOS_GetMSXVersion(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetMSXVersion.c")
 }
@@ -160,7 +160,7 @@ sdcc::function BIOS_GetSpriteAttributeAddress {
 
 sdcc::function BIOS_GetSpriteOverScanId {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetSpriteOverScanId();"
+  signature "u8 BIOS_GetSpriteOverScanId(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetSpriteOverScanId.c")
 }
@@ -174,7 +174,7 @@ sdcc::function BIOS_GetSpritePatternAddress {
 
 sdcc::function BIOS_GetSpriteSize {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetSpriteSize();"
+  signature "u8 BIOS_GetSpriteSize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetSpriteSize.c")
 }
@@ -188,21 +188,21 @@ sdcc::function BIOS_GetTouchPad {
 
 sdcc::function BIOS_GetVDPReadPort {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetVDPReadPort();"
+  signature "u8 BIOS_GetVDPReadPort(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetVDPReadPort.c")
 }
 
 sdcc::function BIOS_GetVDPWritePort {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_GetVDPWritePort();"
+  signature "u8 BIOS_GetVDPWritePort(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GetVDPWritePort.c")
 }
 
 sdcc::function BIOS_GraphPrint {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_GraphPrint(const c8* str);"
+  signature "void BIOS_GraphPrintAt(u16 x, u16 y, const c8* str) { BIOS_GraphSetCursor(x, y); BIOS_GraphPrint(str);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GraphPrint.c")
 }
@@ -216,14 +216,14 @@ sdcc::function BIOS_GraphPrintAt {
 
 sdcc::function BIOS_GraphPrintChar {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_GraphPrintChar(u8 chr);"
+  signature "void BIOS_GraphPrint(const c8* str) { while (*str) BIOS_GraphPrintChar(*str++);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GraphPrintChar.c")
 }
 
 sdcc::function BIOS_GraphSetCursor {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_GraphSetCursor(u16 x, u16 y);"
+  signature "void BIOS_GraphPrintAt(u16 x, u16 y, const c8* str) { BIOS_GraphSetCursor(x, y);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_GraphSetCursor.c")
 }
@@ -237,7 +237,7 @@ sdcc::function BIOS_GraphSetOperator {
 
 sdcc::function BIOS_HasCharacter {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_HasCharacter();"
+  signature "u8 BIOS_HasCharacter(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_HasCharacter.c")
 }
@@ -251,14 +251,14 @@ sdcc::function BIOS_HideSprite {
 
 sdcc::function BIOS_InitPSG {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InitPSG();"
+  signature "void BIOS_InitPSG(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InitPSG.c")
 }
 
 sdcc::function BIOS_InitScreen0 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InitScreen0();"
+  signature "void BIOS_InitScreen0Ex(u16 pnt, u16 pgt, u8 width, u8 text, u8 back, u8 border) { g_TXTNAM = pnt; g_TXTCGP = pgt; g_LINL40 = width; BIOS_SetColor(text, back, border); BIOS_InitScreen0();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InitScreen0.c")
 }
@@ -279,7 +279,7 @@ sdcc::function BIOS_InitScreen0Ex {
 
 sdcc::function BIOS_InitScreen1 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InitScreen1();"
+  signature "void BIOS_InitScreen1Ex(u16 pnt, u16 ct, u16 pgt, u16 sat, u16 sgt, u8 width, u8 text, u8 back, u8 border) { g_T32NAM = pnt; g_T32COL = ct; g_T32CGP = pgt; g_T32ATR = sat; g_T32PAT = sgt; g_LINL32 = width; BIOS_SetColor(text, back, border); BIOS_InitScreen1();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InitScreen1.c")
 }
@@ -300,7 +300,7 @@ sdcc::function BIOS_InitScreen1Ex {
 
 sdcc::function BIOS_InitScreen2 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InitScreen2();"
+  signature "void BIOS_InitScreen2Ex(u16 pnt, u16 ct, u16 pgt, u16 sat, u16 sgt, u8 width, u8 text, u8 back, u8 border) { g_GRPNAM = pnt; g_GRPCOL = ct; g_GRPCGP = pgt; g_GRPATR = sat; g_GRPPAT = sgt; g_LINL32 = width; BIOS_SetColor(text, back, border); BIOS_InitScreen2();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InitScreen2.c")
 }
@@ -321,7 +321,7 @@ sdcc::function BIOS_InitScreen2Ex {
 
 sdcc::function BIOS_InitScreen3 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InitScreen3();"
+  signature "void BIOS_InitScreen3(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InitScreen3.c")
 }
@@ -342,14 +342,14 @@ sdcc::function BIOS_InterSlotCall {
 
 sdcc::function BIOS_InterSlotRead {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_InterSlotRead(u8 slot, u16 addr);"
+  signature "if (*ptr != BIOS_InterSlotRead(slotId, dest++)) return FALSE;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InterSlotRead.c")
 }
 
 sdcc::function BIOS_InterSlotWrite {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_InterSlotWrite(u8 slot, u16 addr, u8 value);"
+  signature "BIOS_InterSlotWrite(SCC_SLOT, SCC_ADDR_MIXER, g_SCC_MixerBackup);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_InterSlotWrite.c")
 }
@@ -363,42 +363,43 @@ sdcc::function BIOS_IsKeyPressed {
 
 sdcc::function BIOS_IsPSGPlaying {
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_IsPSGPlaying();"
+  signature "bool BIOS_IsPSGPlaying(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_IsPSGPlaying.c")
 }
 
 sdcc::function BIOS_IsPrinterReady {
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_IsPrinterReady();"
+  signature "bool BIOS_IsPrinterReady(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_IsPrinterReady.c")
 }
 
 sdcc::function BIOS_IsSpriteCollision {
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_IsSpriteCollision();"
+  signature "bool BIOS_IsSpriteCollision(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_IsSpriteCollision.c")
 }
 
 sdcc::function BIOS_IsSpriteOverScan {
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_IsSpriteOverScan();"
+  signature "bool BIOS_IsSpriteOverScan(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_IsSpriteOverScan.c")
 }
 
 sdcc::function BIOS_PlayPSG {
+  includes [ "types/bios/BIOS_QCB.h" ]
   attributes [ .OPTIONAL ]
-  signature "bool BIOS_PlayPSG();"
+  signature "bool BIOS_PlayPSG(const BIOS_QCB* qcb);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_PlayPSG.c")
 }
 
 sdcc::function BIOS_PrinterChangePage {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_PrinterChangePage();"
+  signature "void BIOS_PrinterChangePage(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_PrinterChangePage.c")
 }
@@ -412,7 +413,7 @@ sdcc::function BIOS_PrinterOutput {
 
 sdcc::function BIOS_PrinterSendChar {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_PrinterSendChar(u8 chr);"
+  signature "void BIOS_PrinterSendString(const u8* str) { while (*str) BIOS_PrinterSendChar(*str++);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_PrinterSendChar.c")
 }
@@ -433,7 +434,7 @@ sdcc::function BIOS_ReadPSG {
 
 sdcc::function BIOS_ReadVDP {
   attributes [ .OPTIONAL ]
-  signature "u8 BIOS_ReadVDP(u8 reg);"
+  signature "void BIOS_SetSpriteMode(u8 size, u8 mag) { BIOS_WriteVDP(1, (BIOS_ReadVDP(1) & 0xFC) | size | mag);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_ReadVDP.c")
 }
@@ -447,7 +448,7 @@ sdcc::function BIOS_ReadVRAM {
 
 sdcc::function BIOS_Reboot {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_Reboot();"
+  signature "void BIOS_Reboot(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_Reboot.c")
 }
@@ -482,14 +483,14 @@ sdcc::function BIOS_SetCPUMode {
 
 sdcc::function BIOS_SetColor {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetColor(u8 text, u8 back, u8 border);"
+  signature "void BIOS_InitScreen1Ex(u16 pnt, u16 ct, u16 pgt, u16 sat, u16 sgt, u8 width, u8 text, u8 back, u8 border) { g_T32NAM = pnt; g_T32COL = ct; g_T32CGP = pgt; g_T32ATR = sat; g_T32PAT = sgt; g_LINL32 = width; BIOS_SetColor(text, back, border);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetColor.c")
 }
 
 sdcc::function BIOS_SetHookCallback {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetHookCallback(u16 hook, callback cb);"
+  signature "BIOS_SetHookCallback(H_TIMI, VDP_InterruptHandler);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetHookCallback.c")
 }
@@ -503,28 +504,28 @@ sdcc::function BIOS_SetKeyClick {
 
 sdcc::function BIOS_SetScreen0 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetScreen0();"
+  signature "void BIOS_SetScreen0(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetScreen0.c")
 }
 
 sdcc::function BIOS_SetScreen1 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetScreen1();"
+  signature "void BIOS_SetScreen1(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetScreen1.c")
 }
 
 sdcc::function BIOS_SetScreen2 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetScreen2();"
+  signature "void BIOS_SetScreen2(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetScreen2.c")
 }
 
 sdcc::function BIOS_SetScreen3 {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_SetScreen3();"
+  signature "void BIOS_SetScreen3(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_SetScreen3.c")
 }
@@ -602,7 +603,7 @@ sdcc::function BIOS_SwitchSlot {
 
 sdcc::function BIOS_TextPrint {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_TextPrint(const c8* str);"
+  signature "void BIOS_TextPrintAt(u8 x, u8 y, const c8* str) { BIOS_TextSetCursor(x, y); BIOS_TextPrint(str);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_TextPrint.c")
 }
@@ -616,7 +617,7 @@ sdcc::function BIOS_TextPrintAt {
 
 sdcc::function BIOS_TextPrintChar {
   attributes [ .OPTIONAL ]
-  signature "void BIOS_TextPrintChar(c8 chr);"
+  signature "void BIOS_TextPrint(const c8* str) { while (*str) BIOS_TextPrintChar(*str++);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/bios/BIOS_TextPrintChar.c")
 }
@@ -652,105 +653,105 @@ sdcc::function BIOS_WriteVRAM {
 // clock.h
 sdcc::function RTC_GetAreaCode {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetAreaCode();"
+  signature "u8 RTC_GetAreaCode(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetAreaCode.c")
 }
 
 sdcc::function RTC_GetDataType {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetDataType();"
+  signature "u8 RTC_GetDataType(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetDataType.c")
 }
 
 sdcc::function RTC_GetDay {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetDay();"
+  signature "u8 RTC_GetDay(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetDay.c")
 }
 
 sdcc::function RTC_GetDayOfWeek {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetDayOfWeek();"
+  signature "return g_RTC_DayOfWeek[RTC_GetDayOfWeek(void)];"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetDayOfWeek.c")
 }
 
 sdcc::function RTC_GetDayOfWeekString {
   attributes [ .OPTIONAL ]
-  signature "const c8* RTC_GetDayOfWeekString();"
+  signature "const c8* RTC_GetDayOfWeekString(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetDayOfWeekString.c")
 }
 
 sdcc::function RTC_GetHour {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetHour();"
+  signature "u8 RTC_GetHour(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetHour.c")
 }
 
 sdcc::function RTC_GetMinute {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetMinute();"
+  signature "u8 RTC_GetMinute(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetMinute.c")
 }
 
 sdcc::function RTC_GetMonth {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetMonth();"
+  signature "return g_RTC_Month[RTC_GetMonth(void) - 1];"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetMonth.c")
 }
 
 sdcc::function RTC_GetMonthString {
   attributes [ .OPTIONAL ]
-  signature "const c8* RTC_GetMonthString();"
+  signature "const c8* RTC_GetMonthString(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetMonthString.c")
 }
 
 sdcc::function RTC_GetSecond {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetSecond();"
+  signature "u8 RTC_GetSecond(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetSecond.c")
 }
 
 sdcc::function RTC_GetYear {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_GetYear();"
+  signature "return 1980 + RTC_GetYear(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetYear.c")
 }
 
 sdcc::function RTC_GetYear4 {
   attributes [ .OPTIONAL ]
-  signature "u16 RTC_GetYear4();"
+  signature "u16 RTC_GetYear4(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_GetYear4.c")
 }
 
 sdcc::function RTC_Initialize {
   attributes [ .OPTIONAL ]
-  signature "void RTC_Initialize();"
+  signature "void RTC_Initialize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_Initialize.c")
 }
 
 sdcc::function RTC_IsPM {
   attributes [ .OPTIONAL ]
-  signature "bool RTC_IsPM();"
+  signature "bool RTC_IsPM(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_IsPM.c")
 }
 
 sdcc::function RTC_IsSettingOK {
   attributes [ .OPTIONAL ]
-  signature "bool RTC_IsSettingOK();"
+  signature "bool RTC_IsSettingOK(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_IsSettingOK.c")
 }
@@ -771,7 +772,7 @@ sdcc::function RTC_LoadDataSigned {
 
 sdcc::function RTC_Read {
   attributes [ .OPTIONAL ]
-  signature "u8 RTC_Read(u8 reg);"
+  signature "b = RTC_Read(5) + (RTC_Read(7) << 2) + (RTC_Read(8) << 6);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_Read.c")
 }
@@ -813,14 +814,14 @@ sdcc::function RTC_SetAreaCode {
 
 sdcc::function RTC_SetMode {
   attributes [ .OPTIONAL ]
-  signature "void RTC_SetMode(u8 mode);"
+  signature "RTC_SetMode(RTC_MODE_BLOCK_3);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_SetMode.c")
 }
 
 sdcc::function RTC_Write {
   attributes [ .OPTIONAL ]
-  signature "void RTC_Write(u8 reg, u8 value);"
+  signature "RTC_Write(3, *sign >> 4 & 0x7);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/clock/RTC_Write.c")
 }
@@ -845,7 +846,7 @@ sdcc::function RLEp_UnpackToRAM {
 sdcc::function Draw_Box {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Box();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_Box(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Box.c")
 }
@@ -853,7 +854,7 @@ sdcc::function Draw_Box {
 sdcc::function Draw_Circle {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Circle();"
+  signature "void Draw_Circle(UX x, UY y, u8 radius, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Circle.c")
 }
@@ -861,7 +862,7 @@ sdcc::function Draw_Circle {
 sdcc::function Draw_FillBox {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_FillBox();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_FillBox(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_FillBox.c")
 }
@@ -869,7 +870,7 @@ sdcc::function Draw_FillBox {
 sdcc::function Draw_Line {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Line();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_Line(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Line.c")
 }
@@ -877,7 +878,7 @@ sdcc::function Draw_Line {
 sdcc::function Draw_LineH {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_LineH();" // (UX x1, UX x2, UY y, u8 color, u8 op);"
+  signature "void Draw_LineH(UX x1, UX x2, UY y, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_LineH.c")
 }
@@ -885,7 +886,7 @@ sdcc::function Draw_LineH {
 sdcc::function Draw_LineV {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_LineV();" // (UX x, UY y1, UY y2, u8 color, u8 op);"
+  signature "void Draw_LineV(UX x, UY y1, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_LineV.c")
 }
@@ -893,13 +894,14 @@ sdcc::function Draw_LineV {
 sdcc::function Draw_Point {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Point();" // (UX x, UY y, u8 color, u8 op);"
+  signature "void Draw_Point(UX x, UY y, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Point.c")
 }
 
 // input.h
 sdcc::function Input_Detect {
+  includes [ "types/input/input.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Input_Detect(enum INPUT_PORT port);"
   append-to "./msxgl/functions.c"
@@ -958,14 +960,14 @@ sdcc::function Math_Flip_16b {
 
 sdcc::function Math_GetRandom16 {
   attributes [ .OPTIONAL ]
-  signature "u16 Math_GetRandom16() __FASTCALL;"
+  signature "u16 Math_GetRandom16(void) __FASTCALL;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/math/Math_GetRandom16.c")
 }
 
 sdcc::function Math_GetRandom8 {
   attributes [ .OPTIONAL ]
-  signature "u8 Math_GetRandom8();"
+  signature "u8 Math_GetRandom8(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/math/Math_GetRandom8.c")
 }
@@ -1077,7 +1079,7 @@ sdcc::function Math_SignedDiv8 {
 
 sdcc::function Math_SignedDiv_ASM {
   attributes [ .OPTIONAL ]
-  signature "void Math_SignedDiv_ASM() __NAKED __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
+  signature "void Math_SignedDiv_ASM(void) __NAKED __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/math/Math_SignedDiv_ASM.c")
 }
@@ -1092,7 +1094,7 @@ sdcc::function Math_Swap {
 // memory.h
 sdcc::function Mem_Copy {
   attributes [ .OPTIONAL ]
-  signature "void Mem_Copy(const void* src, void* dest, u16 size);"
+  signature "Mem_Copy(config, &g_IPM.Config, sizeof(g_IPM.Config));"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_Copy.c")
 }
@@ -1134,7 +1136,7 @@ sdcc::function Mem_DynamicInitializeHeap {
 
 sdcc::function Mem_DynamicMerge {
   attributes [ .OPTIONAL ]
-  signature "void Mem_DynamicMerge();"
+  signature "Mem_DynamicMerge(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_DynamicMerge.c")
 }
@@ -1169,42 +1171,42 @@ sdcc::function Mem_GetDynamicSize {
 
 sdcc::function Mem_GetHeapAddress {
   attributes [ .OPTIONAL ]
-  signature "u16 Mem_GetHeapAddress();"
+  signature "u16 rd = DOS_ReadHandle(sFD, Mem_GetHeapAddress(void), 256);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_GetHeapAddress.c")
 }
 
 sdcc::function Mem_GetHeapSize {
   attributes [ .OPTIONAL ]
-  signature "u16 Mem_GetHeapSize();"
+  signature "u16 Mem_GetHeapSize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_GetHeapSize.c")
 }
 
 sdcc::function Mem_GetStackAddress {
   attributes [ .OPTIONAL ]
-  signature "u16 Mem_GetStackAddress();"
+  signature "u16 Mem_GetStackAddress(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_GetStackAddress.c")
 }
 
 sdcc::function Mem_HeapAlloc {
   attributes [ .OPTIONAL ]
-  signature "void* Mem_HeapAlloc(u16 size);"
+  signature "void* ptr = Mem_HeapAlloc(size);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_HeapAlloc.c")
 }
 
 sdcc::function Mem_HeapFree {
   attributes [ .OPTIONAL ]
-  signature "void Mem_HeapFree(u16 size);"
+  signature "Mem_HeapFree(len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_HeapFree.c")
 }
 
 sdcc::function Mem_Set {
   attributes [ .OPTIONAL ]
-  signature "void Mem_Set(u8 val, void* dest, u16 size);"
+  signature "Mem_Set(0x00, (u8*)&g_MenuData, sizeof(MenuData));"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_Set.c")
 }
@@ -1233,14 +1235,14 @@ sdcc::function MSXMusic_CheckInternal {
 
 sdcc::function MSXMusic_Detect {
   attributes [ .OPTIONAL ]
-  signature "u8 MSXMusic_Detect();"
+  signature "u8 ret = MSXMusic_Detect(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_Detect.c")
 }
 
 sdcc::function MSXMusic_GetChannelCount {
   attributes [ .OPTIONAL ]
-  signature "u8 MSXMusic_GetChannelCount();"
+  signature "u8 MSXMusic_GetChannelCount(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_GetChannelCount.c")
 }
@@ -1268,35 +1270,35 @@ sdcc::function MSXMusic_GetRegister {
 
 sdcc::function MSXMusic_GetSlotId {
   attributes [ .OPTIONAL ]
-  signature "u8 MSXMusic_GetSlotId();"
+  signature "u8 MSXMusic_GetSlotId(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_GetSlotId.c")
 }
 
 sdcc::function MSXMusic_Initialize {
   attributes [ .OPTIONAL ]
-  signature "bool MSXMusic_Initialize();"
+  signature "bool MSXMusic_Initialize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_Initialize.c")
 }
 
 sdcc::function MSXMusic_Mute {
   attributes [ .OPTIONAL ]
-  signature "void MSXMusic_Mute();"
+  signature "void MSXMusic_Mute(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_Mute.c")
 }
 
 sdcc::function MSXMusic_Resume {
   attributes [ .OPTIONAL ]
-  signature "void MSXMusic_Resume();"
+  signature "void MSXMusic_Resume(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_Resume.c")
 }
 
 sdcc::function MSXMusic_SetRegister {
   attributes [ .OPTIONAL ]
-  signature "void MSXMusic_SetRegister(u8 reg, u8 value);"
+  signature "MSXMusic_SetRegister(MSXMUSIC_REG_CTRL_1 + i, g_MSXMusic_RegBackup[i]);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/msx-music/MSXMusic_SetRegister.c")
 }
@@ -1304,7 +1306,7 @@ sdcc::function MSXMusic_SetRegister {
 // print.h
 sdcc::function CopyNo8HeightFontData {
   attributes [ .OPTIONAL ]
-  signature "void CopyNo8HeightFontData(const u8* src, u16 dst, u8 height);"
+  signature "CopyNo8HeightFontData(src, dst, fontData[0] & 0x0F);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/CopyNo8HeightFontData.c")
 }
@@ -1374,7 +1376,7 @@ sdcc::function Print_Backspace {
 
 sdcc::function Print_Clear {
   attributes [ .OPTIONAL ]
-  signature "void Print_Clear();"
+  signature "void Print_Clear(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Clear.c")
 }
@@ -1389,7 +1391,7 @@ sdcc::function Print_DrawBin8 {
 sdcc::function Print_DrawBin8At {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawBin8At();" // (UX x, UY y, u8 val);"
+  signature "void Print_DrawBin8At(UX x, UY y, u8 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawBin8At.c")
 }
@@ -1397,14 +1399,14 @@ sdcc::function Print_DrawBin8At {
 sdcc::function Print_DrawBox {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawBox();" // (UX x, UY y, u8 width, u8 height);"
+  signature "void Print_DrawBox(UX x, UY y, u8 width, u8 height);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawBox.c")
 }
 
 sdcc::function Print_DrawChar {
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawChar(u8 chr);"
+  signature "Print_DrawChar(*data ? MENU_CHAR_TRUE : MENU_CHAR_FALSE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawChar.c")
 }
@@ -1412,14 +1414,14 @@ sdcc::function Print_DrawChar {
 sdcc::function Print_DrawCharAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharAt();" // (UX x, UY y, c8 chr);"
+  signature "Print_DrawCharAt(x, y++, chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharAt.c")
 }
 
 sdcc::function Print_DrawCharX {
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharX(c8 chr, u8 num);"
+  signature "Print_DrawCharX(style[PRINT_DRAW_CHR_H], len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharX.c")
 }
@@ -1427,7 +1429,7 @@ sdcc::function Print_DrawCharX {
 sdcc::function Print_DrawCharXAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharXAt();" // (UX x, UY y, c8 chr, u8 len);"
+  signature "void Print_DrawCharXAt(UX x, UY y, c8 chr, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharXAt.c")
 }
@@ -1435,7 +1437,7 @@ sdcc::function Print_DrawCharXAt {
 sdcc::function Print_DrawCharYAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharYAt();" // (UX x, UY y, c8 chr, u8 len);"
+  signature "void Print_DrawCharYAt(UX x, UY y, c8 chr, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharYAt.c")
 }
@@ -1457,7 +1459,7 @@ sdcc::function Print_DrawHex16 {
 sdcc::function Print_DrawHex16At {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawHex16At(); // (UX x, UY y, u16 val);"
+  signature "void Print_DrawHex16At(UX x, UY y, u16 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawHex16At.c")
 }
@@ -1479,14 +1481,14 @@ sdcc::function Print_DrawHex8 {
 sdcc::function Print_DrawHex8At {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawHex8At();" // (UX x, UY y, u8 val);"
+  signature "void Print_DrawHex8At(UX x, UY y, u8 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawHex8At.c")
 }
 
 sdcc::function Print_DrawInt {
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawInt(i16 value);"
+  signature "void Print_DrawInt(i32 value);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawInt.c")
 }
@@ -1494,7 +1496,7 @@ sdcc::function Print_DrawInt {
 sdcc::function Print_DrawIntAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawIntAt();" // (UX x, UY y, i16 val);"
+  signature "void Print_DrawIntAt(UX x, UY y, i16 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawIntAt.c")
 }
@@ -1502,7 +1504,7 @@ sdcc::function Print_DrawIntAt {
 sdcc::function Print_DrawLineH {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawLineH();" // (UX x, UY y, u8 len);"
+  signature "Print_DrawLineH(x + 1, y + height - 1, width - 2);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawLineH.c")
 }
@@ -1510,7 +1512,7 @@ sdcc::function Print_DrawLineH {
 sdcc::function Print_DrawLineV {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawLineV();" // (UX x, UY y, u8 len);"
+  signature "Print_DrawLineV(x + width - 1, y + 1, height - 2);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawLineV.c")
 }
@@ -1524,7 +1526,7 @@ sdcc::function Print_DrawText {
 
 sdcc::function Print_DrawTextAlign {
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAlign(const c8* str, u8 align);"
+  signature "Print_DrawTextAlign(str, align);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAlign.c")
 }
@@ -1532,7 +1534,7 @@ sdcc::function Print_DrawTextAlign {
 sdcc::function Print_DrawTextAlignAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAlignAt();" // (UX x, UY y, const c8* str, u8 align);"
+  signature "void Print_DrawTextAlignAt(UX x, UY y, const c8* str, u8 align);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAlignAt.c")
 }
@@ -1540,7 +1542,7 @@ sdcc::function Print_DrawTextAlignAt {
 sdcc::function Print_DrawTextAt {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAt();" // (UX x, UY y, const c8* str);"
+  signature "Print_DrawTextAt(MENU_TITLE_X, MENU_TITLE_Y, g_MenuData.Page->Title);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAt.c")
 }
@@ -1548,7 +1550,7 @@ sdcc::function Print_DrawTextAt {
 sdcc::function Print_DrawTextAtV {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAtV();"  // (UX x, UY y, const c8* str);"
+  signature "void Print_DrawTextAtV(UX x, UY y, const c8* str);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAtV.c")
 }
@@ -1584,56 +1586,56 @@ sdcc::function Print_EnableShadow {
 sdcc::function Print_GetFontInfo {
   includes [ "types/print/print_drawchar.h", "types/print/print_data.h" ]
   attributes [ .OPTIONAL ]
-  signature "const Print_Data* Print_GetFontInfo();"
+  signature "const Print_Data* Print_GetFontInfo(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_GetFontInfo.c")
 }
 
 sdcc::function Print_GetPatternOffset {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_GetPatternOffset();"
+  signature "u8 Print_GetPatternOffset(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_GetPatternOffset.c")
 }
 
 sdcc::function Print_GetSpriteID {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_GetSpriteID();"
+  signature "u8 Print_GetSpriteID(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_GetSpriteID.c")
 }
 
 sdcc::function Print_GetSpritePattern {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_GetSpritePattern();"
+  signature "u8 Print_GetSpritePattern(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_GetSpritePattern.c")
 }
 
 sdcc::function Print_InitColorBuffer {
   attributes [ .OPTIONAL ]
-  signature "void Print_InitColorBuffer(u8 t, u8 b);"
+  signature "Print_InitColorBuffer(PRINT_DATA.TextColor[j], PRINT_DATA.BGColor);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_InitColorBuffer.c")
 }
 
 sdcc::function Print_Initialize {
   attributes [ .OPTIONAL ]
-  signature "bool Print_Initialize();"
+  signature "bool Print_Initialize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Initialize.c")
 }
 
 sdcc::function Print_MergeColor {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_MergeColor(u8 color);"
+  signature "u8 color = Print_MergeColor(PRINT_DATA.BGColor);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_MergeColor.c")
 }
 
 sdcc::function Print_Return {
   attributes [ .OPTIONAL ]
-  signature "void Print_Return();"
+  signature "Print_Return(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Return.c")
 }
@@ -1696,21 +1698,21 @@ sdcc::function Print_SetFont {
 
 sdcc::function Print_SetFontData {
   attributes [ .OPTIONAL ]
-  signature "void Print_SetFontData();" // (Print_Data* data);"
+  signature "void Print_SetFontData(Print_Data* data);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetFontData.c")
 }
 
 sdcc::function Print_SetFontEx {
   attributes [ .OPTIONAL ]
-  signature "void Print_SetFontEx(u8 patternX, u8 patternY, u8 sizeX, u8 sizeY, u8 firstChr, u8 lastChr, const u8* patterns);"
+  signature "Print_SetFontEx(font[0] >> 4, font[0] & 0x0F, font[1] >> 4, font[1] & 0x0F, font[2], font[3], font+4);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetFontEx.c")
 }
 
 sdcc::function Print_SetMode {
   attributes [ .OPTIONAL ]
-  signature "void Print_SetMode(u8 mode);"
+  signature "Print_SetMode(trans ? PRINT_MODE_BITMAP_VRAM_TRANS : PRINT_MODE_BITMAP_VRAM);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetMode.c")
 }
@@ -1732,7 +1734,7 @@ sdcc::function Print_SetPatternOffset {
 sdcc::function Print_SetPosition {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_SetPosition();" // (UX x, UY y);"
+  signature "Print_SetPosition(x + width - 1, y + height - 1);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetPosition.c")
 }
@@ -1740,12 +1742,13 @@ sdcc::function Print_SetPosition {
 sdcc::function Print_SetPositionX {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_SetPositionX();" // (UX x);"
+  signature "void Print_SetPositionX(UX x);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetPositionX.c")
 }
 
 sdcc::function Print_SetPositionY {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetPositionY(UY y);"
   append-to "./msxgl/functions.c"
@@ -1775,7 +1778,7 @@ sdcc::function Print_SetSpriteID {
 
 sdcc::function Print_SetTabSize {
   attributes [ .OPTIONAL ]
-  signature "void Print_SetTabSize(u8 size);"
+  signature "Print_SetTabSize(PRINT_TAB_SIZE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetTabSize.c")
 }
@@ -1788,6 +1791,7 @@ sdcc::function Print_SetTextFont {
 }
 
 sdcc::function Print_SetVRAMFont {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetVRAMFont(const u8* font, UY y, u8 color, bool trans);"
   append-to "./msxgl/functions.c"
@@ -1796,35 +1800,35 @@ sdcc::function Print_SetVRAMFont {
 
 sdcc::function Print_Space {
   attributes [ .OPTIONAL ]
-  signature "void Print_Space();"
+  signature "Print_Space(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Space.c")
 }
 
 sdcc::function Print_SplitColor {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_SplitColor(u8 color);"
+  signature "t = Print_SplitColor(t);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SplitColor.c")
 }
 
 sdcc::function Print_Tab {
   attributes [ .OPTIONAL ]
-  signature "void Print_Tab();"
+  signature "Print_Tab(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_Tab.c")
 }
 
 sdcc::function Print_ValidateChar {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_ValidateChar(u8 chr);"
+  signature "chr = Print_ValidateChar(chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_ValidateChar.c")
 }
 
 sdcc::function Print_ValidatePattern {
   attributes [ .OPTIONAL ]
-  signature "u8 Print_ValidatePattern(u8 chr, const c8** patterns);"
+  signature "chr = Print_ValidatePattern(chr, &patterns);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_ValidatePattern.c")
 }
@@ -1832,7 +1836,7 @@ sdcc::function Print_ValidatePattern {
 // string.h
 sdcc::function Char_IsAlpha {
   attributes [ .OPTIONAL ]
-  signature "bool Char_IsAlpha(c8 chr);"
+  signature "return Char_IsNum(chr) || Char_IsAlpha(chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/string/Char_IsAlpha.c")
 }
@@ -1846,7 +1850,7 @@ sdcc::function Char_IsAlphaNum {
 
 sdcc::function Char_IsNum {
   attributes [ .OPTIONAL ]
-  signature "bool Char_IsNum(c8 chr);"
+  signature "return Char_IsNum(chr) || Char_IsAlpha(chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/string/Char_IsNum.c")
 }
@@ -1902,7 +1906,7 @@ sdcc::function String_FromUInt8ZT {
 
 sdcc::function String_Length {
   attributes [ .OPTIONAL ]
-  signature "u8 String_Length(const c8* str);"
+  signature "u8 len = String_Length(g_MenuData.CurItem->Text);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/string/String_Length.c")
 }
@@ -1910,21 +1914,21 @@ sdcc::function String_Length {
 // system.h
 sdcc::function Call {
   attributes [ .OPTIONAL ]
-  signature "void Call(u16 addr);"
+  signature "Call(R_INIMLT);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Call.c")
 }
 
 sdcc::function CallA {
   attributes [ .OPTIONAL ]
-  signature "void CallA(u16 addr, u8 a);"
+  signature "void BIOS_SetScreenMode(u8 screen) { CallA(R_CHGMOD, screen);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/CallA.c")
 }
 
 sdcc::function CallAToA {
   attributes [ .OPTIONAL ]
-  signature "u8 CallAToA(u16 addr, u8 a);"
+  signature "bool BIOS_GetJoystickTrigger(u8 trigger) { return CallAToA(R_GTTRIG, trigger);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/CallAToA.c")
 }
@@ -1938,7 +1942,7 @@ sdcc::function CallDriver {
 
 sdcc::function CallHL {
   attributes [ .OPTIONAL ]
-  signature "void CallHL(u16 addr, u16 hl);"
+  signature "void BIOS_SetAddressForWrite(u16 addr) { CallHL(R_SETWRT, addr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/CallHL.c")
 }
@@ -1966,35 +1970,35 @@ sdcc::function CallLToA {
 
 sdcc::function CallToA {
   attributes [ .OPTIONAL ]
-  signature "u8 CallToA(u16 addr);"
+  signature "bool BIOS_IsPrinterReady(void) { return CallToA(R_LPTSTT);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/CallToA.c")
 }
 
 sdcc::function DisableInterrupt {
   attributes [ .OPTIONAL ]
-  signature "void DisableInterrupt();"
+  signature "DisableInterrupt(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/DisableInterrupt.c")
 }
 
 sdcc::function EnableInterrupt {
   attributes [ .OPTIONAL ]
-  signature "void EnableInterrupt();"
+  signature "EnableInterrupt(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/EnableInterrupt.c")
 }
 
 sdcc::function Halt {
   attributes [ .OPTIONAL ]
-  signature "void Halt();"
+  signature "Halt(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Halt.c")
 }
 
 sdcc::function Peek {
   attributes [ .OPTIONAL ]
-  signature "u8 Peek(u16 addr);"
+  signature "if (Peek(H_PHYD) == 0xC9) return SAVEDATA_NODRIVE;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Peek.c")
 }
@@ -2008,14 +2012,14 @@ sdcc::function Peek16 {
 
 sdcc::function Poke {
   attributes [ .OPTIONAL ]
-  signature "void Poke(u16 addr, u8 val);"
+  signature "else if (b == 1) Poke(ADDR_BANK_1 | (s & 0x0F00), s & 0xFF);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Poke.c")
 }
 
 sdcc::function Poke16 {
   attributes [ .OPTIONAL ]
-  signature "void Poke16(u16 addr, u16 val);"
+  signature "Poke16(M_DISKVE, (u16)&g_DOS_ErrorHandler);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Poke16.c")
 }
@@ -2023,70 +2027,70 @@ sdcc::function Poke16 {
 sdcc::function Sys_CheckSlot {
   includes [ "types/system/system.h" ]
   attributes [ .OPTIONAL ]
-  signature "u8 Sys_CheckSlot(CheckSlotCallback cb);"
+  signature "g_MSXMusic_SlotId = Sys_CheckSlot(MSXMusic_CheckInternal);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_CheckSlot.c")
 }
 
 sdcc::function Sys_GetBIOSInfo {
   attributes [ .OPTIONAL ]
-  signature "u8 Sys_GetBIOSInfo();"
+  signature "u8 Sys_GetFrequency(void) { return Sys_GetBIOSInfo() & 0x80;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetBIOSInfo.c")
 }
 
 sdcc::function Sys_GetFirstAddr {
   attributes [ .OPTIONAL ]
-  signature "u16 Sys_GetFirstAddr();"
+  signature "u16 Sys_GetFirstAddr(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetFirstAddr.c")
 }
 
 sdcc::function Sys_GetFrequency {
   attributes [ .OPTIONAL ]
-  signature "u8 Sys_GetFrequency();"
+  signature "bool Sys_Is60Hz(void) { return Sys_GetFrequency() == SYS_FREQ_60HZ;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetFrequency.c")
 }
 
 sdcc::function Sys_GetHeaderAddr {
   attributes [ .OPTIONAL ]
-  signature "u16 Sys_GetHeaderAddr();"
+  signature "u16 Sys_GetHeaderAddr(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetHeaderAddr.c")
 }
 
 sdcc::function Sys_GetLastAddr {
   attributes [ .OPTIONAL ]
-  signature "u16 Sys_GetLastAddr();"
+  signature "u16 Sys_GetLastAddr(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetLastAddr.c")
 }
 
 sdcc::function Sys_GetMSXVersion {
   attributes [ .OPTIONAL ]
-  signature "u8 Sys_GetMSXVersion();"
+  signature "u8 Sys_GetMSXVersion(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetMSXVersion.c")
 }
 
 sdcc::function Sys_GetPageSlot {
   attributes [ .OPTIONAL ]
-  signature "u8 Sys_GetPageSlot(u8 page);"
+  signature "u8 slot = Sys_GetPageSlot((u16)cb >> 14);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_GetPageSlot.c")
 }
 
 sdcc::function Sys_Is50Hz {
   attributes [ .OPTIONAL ]
-  signature "bool Sys_Is50Hz();"
+  signature "u8 freq = Sys_Is50Hz(void) ? VDP_FREQ_50HZ : VDP_FREQ_60HZ;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_Is50Hz.c")
 }
 
 sdcc::function Sys_Is60Hz {
   attributes [ .OPTIONAL ]
-  signature "bool Sys_Is60Hz();"
+  signature "bool Sys_Is60Hz(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_Is60Hz.c")
 }
@@ -2100,7 +2104,7 @@ sdcc::function Sys_IsSlotExpanded {
 
 sdcc::function Sys_PlayClickSound {
   attributes [ .OPTIONAL ]
-  signature "void Sys_PlayClickSound();"
+  signature "void Sys_PlayClickSound(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_PlayClickSound.c")
 }
@@ -2142,7 +2146,7 @@ sdcc::function Sys_SlotIsExpended {
 
 sdcc::function Sys_StopClickSound {
   attributes [ .OPTIONAL ]
-  signature "void Sys_StopClickSound();"
+  signature "void Sys_StopClickSound(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/system/Sys_StopClickSound.c")
 }
@@ -2150,14 +2154,14 @@ sdcc::function Sys_StopClickSound {
 // vdp.h
 sdcc::function VDP_CleanBlinkScreen {
   attributes [ .OPTIONAL ]
-  signature "void VDP_CleanBlinkScreen();"
+  signature "void VDP_CleanBlinkScreen(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CleanBlinkScreen.c")
 }
 
 sdcc::function VDP_ClearVRAM {
   attributes [ .OPTIONAL ]
-  signature "void VDP_ClearVRAM();"
+  signature "void VDP_ClearVRAM(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_ClearVRAM.c")
 }
@@ -2187,21 +2191,21 @@ sdcc::function VDP_CommandReadLoop {
 
 sdcc::function VDP_CommandSetupR32 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_CommandSetupR32();"
+  signature "void VDP_CommandSetupR32(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandSetupR32.c")
 }
 
 sdcc::function VDP_CommandSetupR36 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_CommandSetupR36();"
+  signature "if (f & BIT_7) VDP_CommandSetupR36();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandSetupR36.c")
 }
 
 sdcc::function VDP_CommandWait {
   attributes [ .OPTIONAL ]
-  signature "void VDP_CommandWait() __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
+  signature "void VDP_CommandWait(void) __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandWait.c")
 }
@@ -2215,7 +2219,7 @@ sdcc::function VDP_CommandWriteLoop {
 
 sdcc::function VDP_DisableSprite {
   attributes [ .OPTIONAL ]
-  signature "void VDP_DisableSprite();"
+  signature "VDP_DisableSprite(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_DisableSprite.c")
 }
@@ -2229,7 +2233,7 @@ sdcc::function VDP_DisableSpritesFrom {
 
 sdcc::function VDP_EnableDisplay {
   attributes [ .OPTIONAL ]
-  signature "void VDP_EnableDisplay(bool enable);"
+  signature "VDP_EnableDisplay(TRUE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_EnableDisplay.c")
 }
@@ -2250,7 +2254,7 @@ sdcc::function VDP_EnableMask {
 
 sdcc::function VDP_EnableSprite {
   attributes [ .OPTIONAL ]
-  signature "void VDP_EnableSprite(u8 enable);"
+  signature "VDP_EnableSprite(TRUE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_EnableSprite.c")
 }
@@ -2264,7 +2268,7 @@ sdcc::function VDP_EnableTransparency {
 
 sdcc::function VDP_EnableVBlank {
   attributes [ .OPTIONAL ]
-  signature "void VDP_EnableVBlank(bool enable);"
+  signature "VDP_EnableVBlank(TRUE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_EnableVBlank.c")
 }
@@ -2320,7 +2324,7 @@ sdcc::function VDP_FillVRAM_16K {
 
 sdcc::function VDP_GetColorTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetColorTable();"
+  signature "VADDR VDP_GetColorTable_GM2(u8 bank) { return VDP_GetColorTable() + (bank * 2048);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetColorTable.c")
 }
@@ -2334,28 +2338,28 @@ sdcc::function VDP_GetColorTable_GM2 {
 
 sdcc::function VDP_GetFrequency {
   attributes [ .OPTIONAL ]
-  signature "u8 VDP_GetFrequency();"
+  signature "u8 VDP_GetFrequency(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetFrequency.c")
 }
 
 sdcc::function VDP_GetLayoutTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetLayoutTable();"
+  signature "VADDR VDP_GetLayoutTable(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetLayoutTable.c")
 }
 
 sdcc::function VDP_GetMode {
   attributes [ .OPTIONAL ]
-  signature "u8 VDP_GetMode();"
+  signature "if (VDP_GetMode(void) < VDP_MODE_MSX2) VDP_SetSpriteColorSM1(sprtIdx, color);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetMode.c")
 }
 
 sdcc::function VDP_GetPatternTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetPatternTable();"
+  signature "VADDR VDP_GetPatternTable_GM2(u8 bank) { return VDP_GetPatternTable() + (bank * 2048);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetPatternTable.c")
 }
@@ -2369,56 +2373,56 @@ sdcc::function VDP_GetPatternTable_GM2 {
 
 sdcc::function VDP_GetSpriteAttributeTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetSpriteAttributeTable();"
+  signature "VADDR VDP_GetSpriteAttributeTable(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetSpriteAttributeTable.c")
 }
 
 sdcc::function VDP_GetSpriteColorTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetSpriteColorTable();"
+  signature "VADDR VDP_GetSpriteColorTable(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetSpriteColorTable.c")
 }
 
 sdcc::function VDP_GetSpritePatternTable {
   attributes [ .OPTIONAL ]
-  signature "VADDR VDP_GetSpritePatternTable();"
+  signature "VDP_WriteVRAM_16K(src, VDP_GetSpritePatternTable(void) + g_Pawn_Sprite->SpriteID * PAWN_PATTERN_NUM * 8, PAWN_PATTERN_NUM * 8);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetSpritePatternTable.c")
 }
 
 sdcc::function VDP_GetVersion {
   attributes [ .OPTIONAL ]
-  signature "u8 VDP_GetVersion() __NAKED;"
+  signature "u8 VDP_GetVersion(void) __NAKED;"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_GetVersion.c")
 }
 
 sdcc::function VDP_HideAllSprites {
   attributes [ .OPTIONAL ]
-  signature "void VDP_HideAllSprites();"
+  signature "void VDP_HideAllSprites(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_HideAllSprites.c")
 }
 
 sdcc::function VDP_HideSprite {
   attributes [ .OPTIONAL ]
-  signature "void VDP_HideSprite(u8 index);"
+  signature "VDP_HideSprite(sprtIdx);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_HideSprite.c")
 }
 
 sdcc::function VDP_Initialize {
   attributes [ .OPTIONAL ]
-  signature "void VDP_Initialize();"
+  signature "void VDP_Initialize(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_Initialize.c")
 }
 
 sdcc::function VDP_IsBitmapMode {
   attributes [ .OPTIONAL ]
-  signature "bool VDP_IsBitmapMode(const u8 mode);"
+  signature "if (VDP_IsBitmapMode(mode)) VDP_SetLineCount(VDP_LINE_212);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_IsBitmapMode.c")
 }
@@ -2460,7 +2464,7 @@ sdcc::function VDP_LoadPattern_GM2 {
 
 sdcc::function VDP_LoadSpritePattern {
   attributes [ .OPTIONAL ]
-  signature "void VDP_LoadSpritePattern(const u8* addr, u8 index, u8 count);"
+  signature "VDP_LoadSpritePattern(PRINT_DATA.FontPatterns, patIdx, PRINT_DATA.CharCount);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_LoadSpritePattern.c")
 }
@@ -2509,7 +2513,7 @@ sdcc::function VDP_Poke_GM2 {
 
 sdcc::function VDP_ReadDefaultStatus {
   attributes [ .OPTIONAL ]
-  signature "u8 VDP_ReadDefaultStatus() __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
+  signature "u8 VDP_ReadDefaultStatus(void) __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_ReadDefaultStatus.c")
 }
@@ -2558,14 +2562,14 @@ sdcc::function VDP_RegWriteBakMask {
 
 sdcc::function VDP_ResetVRAMAddrMSB {
   attributes [ .OPTIONAL ]
-  signature "void VDP_ResetVRAMAddrMSB ();"
+  signature "void VDP_ResetVRAMAddrMSB (void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_ResetVRAMAddrMSB.c")
 }
 
 sdcc::function VDP_SetAdjustOffset {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetAdjustOffset(u8 offset);"
+  signature "VDP_SetAdjustOffset(g_Scroll_Adjust);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetAdjustOffset.c")
 }
@@ -2628,7 +2632,7 @@ sdcc::function VDP_SetBlinkLine {
 
 sdcc::function VDP_SetBlinkScreen {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetBlinkScreen();"
+  signature "void VDP_SetBlinkScreen(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetBlinkScreen.c")
 }
@@ -2656,7 +2660,7 @@ sdcc::function VDP_SetBlinkTime2 {
 
 sdcc::function VDP_SetColor {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetColor(u8 color);"
+  signature "VDP_SetColor(COLOR_DARK_RED);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetColor.c")
 }
@@ -2684,7 +2688,7 @@ sdcc::function VDP_SetColorTableEx {
 
 sdcc::function VDP_SetDefaultPalette {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetDefaultPalette();"
+  signature "void VDP_SetDefaultPalette(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetDefaultPalette.c")
 }
@@ -2698,7 +2702,7 @@ sdcc::function VDP_SetFrameRender {
 
 sdcc::function VDP_SetFrequency {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetFrequency(u8 freq);"
+  signature "VDP_SetFrequency(VDP_FREQ_50HZ);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetFrequency.c")
 }
@@ -2712,7 +2716,7 @@ sdcc::function VDP_SetGrayScale {
 
 sdcc::function VDP_SetHBlankLine {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetHBlankLine(u8 line);"
+  signature "VDP_SetHBlankLine((u8)((SCROLL_DST_Y + SCROLL_DST_H) * 8 - 4));"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetHBlankLine.c")
 }
@@ -2733,14 +2737,14 @@ sdcc::function VDP_SetHorizontalOffset {
 
 sdcc::function VDP_SetInfiniteBlink {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetInfiniteBlink();"
+  signature "void VDP_SetInfiniteBlink(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetInfiniteBlink.c")
 }
 
 sdcc::function VDP_SetInterlace {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetInterlace(bool enable);"
+  signature "VDP_SetInterlace(FALSE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetInterlace.c")
 }
@@ -2761,14 +2765,14 @@ sdcc::function VDP_SetLayoutTableEx {
 
 sdcc::function VDP_SetLineCount {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetLineCount(u8 lines);"
+  signature "VDP_SetLineCount(VDP_LINE_212);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetLineCount.c")
 }
 
 sdcc::function VDP_SetMSX1Palette {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetMSX1Palette();"
+  signature "void VDP_SetMSX1Palette(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetMSX1Palette.c")
 }
@@ -2789,70 +2793,70 @@ sdcc::function VDP_SetModeFlag {
 
 sdcc::function VDP_SetModeGraphic1 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic1();"
+  signature "void VDP_SetModeGraphic1(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic1.c")
 }
 
 sdcc::function VDP_SetModeGraphic2 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic2();"
+  signature "void VDP_SetModeGraphic2(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic2.c")
 }
 
 sdcc::function VDP_SetModeGraphic3 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic3();"
+  signature "void VDP_SetModeGraphic3(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic3.c")
 }
 
 sdcc::function VDP_SetModeGraphic4 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic4();"
+  signature "void VDP_SetModeGraphic4(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic4.c")
 }
 
 sdcc::function VDP_SetModeGraphic5 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic5();"
+  signature "void VDP_SetModeGraphic5(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic5.c")
 }
 
 sdcc::function VDP_SetModeGraphic6 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic6();"
+  signature "void VDP_SetModeGraphic6(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic6.c")
 }
 
 sdcc::function VDP_SetModeGraphic7 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeGraphic7();"
+  signature "void VDP_SetModeGraphic7(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeGraphic7.c")
 }
 
 sdcc::function VDP_SetModeMultiColor {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeMultiColor();"
+  signature "void VDP_SetModeMultiColor(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeMultiColor.c")
 }
 
 sdcc::function VDP_SetModeText1 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeText1();"
+  signature "void VDP_SetModeText1(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeText1.c")
 }
 
 sdcc::function VDP_SetModeText2 {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetModeText2();"
+  signature "void VDP_SetModeText2(void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetModeText2.c")
 }
@@ -2866,7 +2870,7 @@ sdcc::function VDP_SetPage {
 
 sdcc::function VDP_SetPageAlternance {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetPageAlternance(bool enable);"
+  signature "VDP_SetPageAlternance(FALSE);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetPageAlternance.c")
 }
@@ -2936,21 +2940,21 @@ sdcc::function VDP_SetSpriteData {
 
 sdcc::function VDP_SetSpriteExMultiColor {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetSpriteExMultiColor(u8 index, u8 x, u8 y, u8 shape, const u8* ram);"
+  signature "VDP_SetSpriteExMultiColor(PRINT_DATA.SpriteID++, PRINT_DATA.CursorX, PRINT_DATA.CursorY, shape, PRINT_DATA.TextColor);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetSpriteExMultiColor.c")
 }
 
 sdcc::function VDP_SetSpriteExUniColor {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetSpriteExUniColor(u8 index, u8 x, u8 y, u8 shape, u8 color);"
+  signature "VDP_SetSpriteExUniColor(PRINT_DATA.SpriteID++, PRINT_DATA.CursorX, PRINT_DATA.CursorY, shape, PRINT_DATA.TextColor);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetSpriteExUniColor.c")
 }
 
 sdcc::function VDP_SetSpriteFlag {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetSpriteFlag(u8 flag);"
+  signature "VDP_SetSpriteFlag(VDP_SPRITE_SIZE_16 | VDP_SPRITE_SCALE_2);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetSpriteFlag.c")
 }
@@ -2964,7 +2968,7 @@ sdcc::function VDP_SetSpriteMultiColor {
 
 sdcc::function VDP_SetSpritePattern {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetSpritePattern(u8 index, u8 shape);"
+  signature "VDP_SetSpritePattern(sprtIdx, sprtIdx * PAWN_PATTERN_NUM);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetSpritePattern.c")
 }
@@ -2992,7 +2996,7 @@ sdcc::function VDP_SetSpritePosition {
 
 sdcc::function VDP_SetSpritePositionX {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetSpritePositionX(u8 index, u8 x);"
+  signature "VDP_SetSpritePositionX(sprtId++, offsetStepX);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetSpritePositionX.c")
 }
@@ -3027,7 +3031,7 @@ sdcc::function VDP_SetSpriteUniColor {
 
 sdcc::function VDP_SetVRAMAddrMSB {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetVRAMAddrMSB ();"
+  signature "void VDP_SetVRAMAddrMSB (void);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetVRAMAddrMSB.c")
 }
@@ -3041,7 +3045,7 @@ sdcc::function VDP_SetVerticalOffset {
 
 sdcc::function VDP_SetYJK {
   attributes [ .OPTIONAL ]
-  signature "void VDP_SetYJK(u8 mode);"
+  signature "VDP_SetYJK(VDP_YJK_OFF);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_SetYJK.c")
 }
@@ -3062,7 +3066,7 @@ sdcc::function VDP_WriteVRAM_128K {
 
 sdcc::function VDP_WriteVRAM_16K {
   attributes [ .OPTIONAL ]
-  signature "void VDP_WriteVRAM_16K(const u8* src, u16 dest, u16 count);"
+  signature "VDP_WriteVRAM_16K(src, VDP_GetSpritePatternTable(void) + g_Pawn_Sprite->SpriteID * PAWN_PATTERN_NUM * 8, PAWN_PATTERN_NUM * 8);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_WriteVRAM_16K.c")
 }

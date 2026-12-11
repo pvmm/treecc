@@ -1,0 +1,13 @@
+#pragma once
+#include "../core.h"
+
+#define INPUT_PORT1_LOW				0b00000011
+#define INPUT_PORT1_HIGH			0b00010011
+#define INPUT_PORT2_LOW				0b01001100
+#define INPUT_PORT2_HIGH			0b01101100
+
+enum INPUT_PORT
+{
+	INPUT_PORT1 = INPUT_PORT1_HIGH,
+	INPUT_PORT2 = INPUT_PORT2_HIGH,
+};
