@@ -96,7 +96,8 @@ local functions = {}
 local sources = {}
 local compile_options = {}
 local link_options = {}
-local variables = {}
+local variables = _G.treecc_variables or {}
+_G.treecc_variables = variables
 local used_symbols = {}
 local used_symbol_languages = {}
 local translations = {}
@@ -436,6 +437,39 @@ local function collect_delimiters(node, function_object)
   end
 end
 
+local function collect_includes(node, owner)
+  if node.type == "function_call" and (node.name == "includes" or node.name == "include") then
+    local values = {}
+    local first = node.args[1]
+    if node.name == "include" and first and first.type ~= "list" then
+      local value = first.value or (first.children[1] and first.children[1].value)
+      if not value then
+        error("include requires a string")
+      end
+      values[#values + 1] = value
+    else
+      if not first or first.type ~= "list" then
+        error("includes requires a list")
+      end
+      for _, argument in ipairs(first.children) do
+        local value = argument.children[1]
+        if not value or value.type ~= "string" then
+          error("includes entries must be strings")
+        end
+        values[#values + 1] = value.value
+      end
+    end
+    for _, value in ipairs(values) do
+      table.insert(owner.includes, value)
+    end
+    print("sdcc::includes: [" .. table.concat(owner.includes, ", ") .. "]")
+  end
+
+  for _, child in ipairs(node.children) do
+    collect_includes(child, owner)
+  end
+end
+
 local function collect_trim_contents(node, owner)
   if node.type == "trim_contents" then
     local option = node.children[1] and node.children[1].value
@@ -476,6 +510,19 @@ local function trim_contents(value, option)
   return value
 end
 
+local function format_include_line(include, language)
+  if include:match("^<.*>$") or include:match('^".*"$') then
+    if language == "c" then
+      return "#include " .. include .. "\n"
+    end
+    return ".include " .. include .. "\n"
+  end
+  if language == "c" then
+    return "#include \"" .. include .. "\"\n"
+  end
+  return ".include \"" .. include .. "\"\n"
+end
+
 local function finalize_contents(owner)
   if owner.contents_interpolation then
     owner.contents = interpolate(owner.contents, true)
@@ -500,6 +547,11 @@ local function collect_contents(node, function_object)
     function_object.contents = contents
     function_object.has_contents = true
     finalize_contents(function_object)
+    local function_includes = ""
+    for _, include in ipairs(function_object.includes or {}) do
+      function_includes = function_includes ..
+        format_include_line(include, function_object.language)
+    end
     local is_optional = false
     for _, attribute in ipairs(function_object.current_attributes) do
       if attribute == ".OPTIONAL" then
@@ -517,13 +569,16 @@ local function collect_contents(node, function_object)
           close_guard = ".endif\n"
           contents = ".globl " .. function_object.name .. "\n" .. contents
         end
-        function_object.contents = open_guard .. contents .. close_guard
+        function_object.contents = open_guard .. function_includes .. contents .. close_guard
         break
       end
     end
-    if not is_optional and function_object.language ~= "c" then
-      function_object.contents =
-        ".globl " .. function_object.name .. "\n" .. function_object.contents
+    if not is_optional then
+      if function_object.language ~= "c" then
+        function_object.contents =
+          ".globl " .. function_object.name .. "\n" .. function_object.contents
+      end
+      function_object.contents = function_includes .. function_object.contents
     end
     local include_lines = function_object.language == "c"
       and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
@@ -1119,6 +1174,7 @@ return {
       output_to = {},
       current_attributes = {},
       delimiters = {},
+      includes = {},
       trim_contents = nil,
       contents_interpolation = true,
       contents = "",
@@ -1138,6 +1194,7 @@ return {
       collect_destinations(context, function_object)
       collect_attributes(context, function_object)
       collect_delimiters(context, function_object)
+      collect_includes(context, function_object)
       collect_trim_contents(context, function_object)
       collect_contents_interpolation(context, function_object)
       collect_contents(context, function_object)
@@ -1234,6 +1291,7 @@ return {
     output_prefix = prefix
     print("sdcc::output-prefix: " .. output_prefix)
   end,
+
 
   ["sdcc::clean"] = function()
     print("sdcc::clean: recognized")

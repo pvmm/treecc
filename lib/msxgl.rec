@@ -1,6 +1,9 @@
 // Generated from lib/msxgl/functions.
 // Include this file after the SDCC ruleset has been loaded.
 
+// variables
+variable $types "../../types"
+
 // bios.h
 sdcc::function BIOS_ApplyBorder {
   attributes [ .OPTIONAL ]
@@ -860,6 +863,7 @@ sdcc::function Draw_FillBox {
 }
 
 sdcc::function Draw_Line {
+  includes [ "$types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
   signature "void Draw_Line(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"

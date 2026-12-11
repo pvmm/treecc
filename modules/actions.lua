@@ -39,6 +39,19 @@ local function execute_rule(context, name, seen)
 end
 
 return {
+  variable = function(command)
+    local name = command.args[1]
+    local value = command.args[2]
+    if not name or name.type ~= "variable" or not name.value or
+        not value or not value.value then
+      error("variable requires a variable name and a value")
+    end
+    local variables = _G.treecc_variables or {}
+    _G.treecc_variables = variables
+    variables[name.value] = tostring(value.value)
+    print("variable: " .. name.value .. " = " .. tostring(value.value))
+  end,
+
   actions = function(command)
     local context = command.args[1]
     if not context or context.type ~= "context" then
