@@ -1,6 +1,8 @@
 // Generated from lib/msxgl/functions.
 // Include this file after the SDCC ruleset has been loaded.
 
+sdcc::function-includes [ "types/core.h" ]
+
 // bios.h
 sdcc::function BIOS_ApplyBorder {
   attributes [ .OPTIONAL ]
@@ -839,22 +841,25 @@ sdcc::function RLEp_UnpackToRAM {
 
 // draw.h
 sdcc::function Draw_Box {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Box(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_Box();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Box.c")
 }
 
 sdcc::function Draw_Circle {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Circle(UX x, UY y, u8 radius, u8 color, u8 op);"
+  signature "void Draw_Circle();"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Circle.c")
 }
 
 sdcc::function Draw_FillBox {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_FillBox(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_FillBox();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_FillBox.c")
 }
@@ -862,28 +867,31 @@ sdcc::function Draw_FillBox {
 sdcc::function Draw_Line {
   includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Line(UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
+  signature "void Draw_Line();" // (UX x1, UY y1, UX x2, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Line.c")
 }
 
 sdcc::function Draw_LineH {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_LineH(UX x1, UX x2, UY y, u8 color, u8 op);"
+  signature "void Draw_LineH();" // (UX x1, UX x2, UY y, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_LineH.c")
 }
 
 sdcc::function Draw_LineV {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_LineV(UX x, UY y1, UY y2, u8 color, u8 op);"
+  signature "void Draw_LineV();" // (UX x, UY y1, UY y2, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_LineV.c")
 }
 
 sdcc::function Draw_Point {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Draw_Point(UX x, UY y, u8 color, u8 op);"
+  signature "void Draw_Point();" // (UX x, UY y, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/draw/Draw_Point.c")
 }
@@ -1377,15 +1385,17 @@ sdcc::function Print_DrawBin8 {
 }
 
 sdcc::function Print_DrawBin8At {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawBin8At(UX x, UY y, u8 val);"
+  signature "void Print_DrawBin8At();" // (UX x, UY y, u8 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawBin8At.c")
 }
 
 sdcc::function Print_DrawBox {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawBox(UX x, UY y, u8 width, u8 height);"
+  signature "void Print_DrawBox();" // (UX x, UY y, u8 width, u8 height);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawBox.c")
 }
@@ -1398,8 +1408,9 @@ sdcc::function Print_DrawChar {
 }
 
 sdcc::function Print_DrawCharAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharAt(UX x, UY y, c8 chr);"
+  signature "void Print_DrawCharAt();" // (UX x, UY y, c8 chr);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharAt.c")
 }
@@ -1412,15 +1423,17 @@ sdcc::function Print_DrawCharX {
 }
 
 sdcc::function Print_DrawCharXAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharXAt(UX x, UY y, c8 chr, u8 len);"
+  signature "void Print_DrawCharXAt();" // (UX x, UY y, c8 chr, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharXAt.c")
 }
 
 sdcc::function Print_DrawCharYAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawCharYAt(UX x, UY y, c8 chr, u8 len);"
+  signature "void Print_DrawCharYAt();" // (UX x, UY y, c8 chr, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawCharYAt.c")
 }
@@ -1440,8 +1453,9 @@ sdcc::function Print_DrawHex16 {
 }
 
 sdcc::function Print_DrawHex16At {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawHex16At(UX x, UY y, u16 val);"
+  signature "void Print_DrawHex16At(); // (UX x, UY y, u16 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawHex16At.c")
 }
@@ -1461,8 +1475,9 @@ sdcc::function Print_DrawHex8 {
 }
 
 sdcc::function Print_DrawHex8At {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawHex8At(UX x, UY y, u8 val);"
+  signature "void Print_DrawHex8At();" // (UX x, UY y, u8 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawHex8At.c")
 }
@@ -1475,22 +1490,25 @@ sdcc::function Print_DrawInt {
 }
 
 sdcc::function Print_DrawIntAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawIntAt(UX x, UY y, i16 val);"
+  signature "void Print_DrawIntAt();" // (UX x, UY y, i16 val);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawIntAt.c")
 }
 
 sdcc::function Print_DrawLineH {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawLineH(UX x, UY y, u8 len);"
+  signature "void Print_DrawLineH();" // (UX x, UY y, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawLineH.c")
 }
 
 sdcc::function Print_DrawLineV {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawLineV(UX x, UY y, u8 len);"
+  signature "void Print_DrawLineV();" // (UX x, UY y, u8 len);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawLineV.c")
 }
@@ -1510,22 +1528,25 @@ sdcc::function Print_DrawTextAlign {
 }
 
 sdcc::function Print_DrawTextAlignAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAlignAt(UX x, UY y, const c8* str, u8 align);"
+  signature "void Print_DrawTextAlignAt();" // (UX x, UY y, const c8* str, u8 align);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAlignAt.c")
 }
 
 sdcc::function Print_DrawTextAt {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAt(UX x, UY y, const c8* str);"
+  signature "void Print_DrawTextAt();" // (UX x, UY y, const c8* str);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAt.c")
 }
 
 sdcc::function Print_DrawTextAtV {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_DrawTextAtV(UX x, UY y, const c8* str);"
+  signature "void Print_DrawTextAtV();"  // (UX x, UY y, const c8* str);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_DrawTextAtV.c")
 }
@@ -1559,6 +1580,7 @@ sdcc::function Print_EnableShadow {
 }
 
 sdcc::function Print_GetFontInfo {
+  includes [ "types/print/print_drawchar.h", "types/print/print_data.h" ]
   attributes [ .OPTIONAL ]
   signature "const Print_Data* Print_GetFontInfo();"
   append-to "./msxgl/functions.c"
@@ -1672,7 +1694,7 @@ sdcc::function Print_SetFont {
 
 sdcc::function Print_SetFontData {
   attributes [ .OPTIONAL ]
-  signature "void Print_SetFontData(Print_Data* data);"
+  signature "void Print_SetFontData();" // (Print_Data* data);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetFontData.c")
 }
@@ -1706,15 +1728,17 @@ sdcc::function Print_SetPatternOffset {
 }
 
 sdcc::function Print_SetPosition {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_SetPosition(UX x, UY y);"
+  signature "void Print_SetPosition();" // (UX x, UY y);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetPosition.c")
 }
 
 sdcc::function Print_SetPositionX {
+  includes [ "types/vdp/unit.h" ]
   attributes [ .OPTIONAL ]
-  signature "void Print_SetPositionX(UX x);"
+  signature "void Print_SetPositionX();" // (UX x);"
   append-to "./msxgl/functions.c"
   contents: .INCLUDE("msxgl/functions/print/Print_SetPositionX.c")
 }
