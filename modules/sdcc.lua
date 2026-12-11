@@ -1427,23 +1427,23 @@ return {
     print("sdcc::compile-opt: [" .. table.concat(values, ", ") .. "]")
   end,
 
-  ["sdcc::link_opt"] = function(command)
+  ["sdcc::link-opt"] = function(command)
     local list = command.args[1]
     if not list or list.type ~= "list" then
-      error("sdcc::link_opt requires a list")
+      error("sdcc::link-opt requires a list")
     end
     local values = {}
     for _, argument in ipairs(list.children) do
       local value = argument.children[1]
       if not value or not value.value then
-        error("sdcc::link_opt entries must be values")
+        error("sdcc::link-opt entries must be values")
       end
       table.insert(values, value.value)
     end
     for _, value in ipairs(values) do
       table.insert(link_options, value)
     end
-    print("sdcc::link_opt: [" .. table.concat(values, ", ") .. "]")
+    print("sdcc::link-opt: [" .. table.concat(values, ", ") .. "]")
   end,
 
   ["sdcc::link"] = function(command)

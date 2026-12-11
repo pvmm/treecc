@@ -148,8 +148,8 @@ compilations use `-m<name>` (for example, `sdcc::target z80` produces `-mz80`).
 compile options. They are passed to source compilations and to generated
 function `.c` compilations during linking.
 
-`sdcc::link_opt [ <option> ... ]` registers additional SDCC link parameters.
-For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later `sdcc::link`
+`sdcc::link-opt [ <option> ... ]` registers additional SDCC link parameters.
+For example, `sdcc::link-opt [ --no-std-crt0 ]` makes every later `sdcc::link`
 pass `--no-std-crt0` to SDCC.
 
 ### Output prefix

@@ -5,7 +5,7 @@ ruleset {
 }
 
 sdcc::target z80
-sdcc::link_opt [ --no-std-crt0 -DTEST=1 ]
+sdcc::link-opt [ --no-std-crt0 -DTEST=1 ]
 
 sdcc::function from_asm {
   append-to "stdio.asm"

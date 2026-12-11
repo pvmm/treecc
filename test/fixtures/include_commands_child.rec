@@ -1,2 +1,2 @@
 sdcc::target z80
-sdcc::link_opt [ --no-std-crt0 ]
+sdcc::link-opt [ --no-std-crt0 ]

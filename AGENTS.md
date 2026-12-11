@@ -51,8 +51,8 @@ compilations use `-m<name>` (for example, `sdcc::target z80` → `-mz80`).
 SDCC compile parameters. Each later source or generated-function C compilation
 passes them to SDCC.
 
-`sdcc::link_opt [ <option> ... ]` registers additional SDCC link parameters.
-For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later
+`sdcc::link-opt [ <option> ... ]` registers additional SDCC link parameters.
+For example, `sdcc::link-opt [ --no-std-crt0 ]` makes every later
 `sdcc::link` pass `--no-std-crt0` to SDCC.
 
 ### Output prefix
