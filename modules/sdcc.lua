@@ -104,6 +104,7 @@ local has_optional_function = false
 local attributes = {
   [".OPTIONAL"] = true,
   [".SIZE"] = true,
+  [".NOOVERWRITE"] = true,
 }
 local current_function
 
@@ -1070,6 +1071,23 @@ return {
       end
       if #function_object.append_to == 0 and #function_object.output_to == 0 then
         error("sdcc::function requires append-to or output-to")
+      end
+      local no_overwrite = false
+      for _, attribute in ipairs(function_object.current_attributes) do
+        if attribute == ".NOOVERWRITE" then
+          no_overwrite = true
+          break
+        end
+      end
+      if no_overwrite then
+        for _, path in ipairs(function_object.output_to) do
+          local existing = io.open(path, "rb")
+          if existing then
+            existing:close()
+            error("sdcc::function output-to destination `" .. path ..
+              "` already exists (.NOOVERWRITE)")
+          end
+        end
       end
       for _, path in ipairs(function_object.output_to) do
         write_function_output(function_object, path, "wb")

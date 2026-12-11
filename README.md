@@ -161,8 +161,10 @@ pass `--no-std-crt0` to SDCC.
 * `contents` can be an inline delimited blob or `.INCLUDE("<file name>")`, for
   example `contents: .INCLUDE("print_from_c.c")`. The file is read relative to
   the recipe containing the command and is interpolated like inline contents.
-* `attributes` accepts `.OPTIONAL` and `.SIZE`; both are stored in
-  `current_attributes`. An empty list enables no flags.
+* `attributes` accepts `.OPTIONAL`, `.SIZE`, and `.NOOVERWRITE`; values are
+  stored in `current_attributes`. `.NOOVERWRITE` makes any `output-to`
+  destination fail if the target file already exists. An empty list enables no
+  flags.
 * Within function contents, `$sdcc::function` and `${sdcc::function}` both
   interpolate to the function name.
 * `signature` is a text subnode. Its interpolated text is prepended to every

@@ -88,7 +88,9 @@ For example, `sdcc::link_opt [ --no-std-crt0 ]` makes every later
 * `contents` may be an inline blob or `.INCLUDE("<file name>")`. The file is
   read relative to the recipe that contains the command and is interpolated
   with the same variables as inline contents.
-* `attributes` accepts `.OPTIONAL` and `.SIZE`.
+* `attributes` accepts `.OPTIONAL`, `.SIZE`, and `.NOOVERWRITE`.
+  `.NOOVERWRITE` makes any `output-to` destination fail if the target file
+  already exists.
 * `$sdcc::function` and `${sdcc::function}` interpolate to the function name.
 * `signature` text is prepended to every generated `sdcc::source` file.
 * `append-to` appends the function contents to the path (creating parents).
