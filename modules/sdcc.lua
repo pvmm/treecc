@@ -498,6 +498,22 @@ local function collect_source_metadata(node, source_object)
       end
       print("sdcc::source " .. node.name .. ": [" ..
         table.concat(values, ", ") .. "]")
+    elseif node.name == "includes" then
+      local list = node.args[1]
+      if not list or list.type ~= "list" then
+        error("includes requires a list")
+      end
+      local values = {}
+      for _, argument in ipairs(list.children) do
+        local value = argument.children[1]
+        if not value or value.type ~= "string" then
+          error("includes entries must be strings")
+        end
+        table.insert(values, value.value)
+      end
+      source_object.includes = values
+      print("sdcc::source includes: [" ..
+        table.concat(source_object.includes, ", ") .. "]")
     elseif node.name == "delimiters" then
       local list = node.args[1]
       if not list or list.type ~= "list" then
@@ -628,7 +644,15 @@ local function write_source_file(source_object)
       table.insert(signatures, function_object.signature)
     end
   end
-  local content = "#include \"out/translations.h\"\n"
+  local content = ""
+  for _, include in ipairs(source_object.includes) do
+    if include:match("^<.*>$") or include:match('^".*"$') then
+      content = content .. "#include " .. include .. "\n"
+    else
+      content = content .. "#include \"" .. include .. "\"\n"
+    end
+  end
+  content = content .. "#include \"out/translations.h\"\n"
   if #signatures > 0 then
     content = content .. table.concat(signatures, "\n") .. "\n"
   end
@@ -939,6 +963,7 @@ return {
       filename = nil,
       include_dirs = {},
       library_dirs = {},
+      includes = {},
       delimiters = {},
       trim_contents = nil,
       contents_interpolation = true,
