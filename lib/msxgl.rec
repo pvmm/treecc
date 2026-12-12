@@ -853,7 +853,7 @@ sdcc::function Draw_Box {
 }
 
 sdcc::function Draw_Circle {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Draw_Circle(UX x, UY y, u8 radius, u8 color, u8 op);"
   append-to "./msxgl/functions.c"
@@ -1348,6 +1348,7 @@ sdcc::function DrawChar_Sprite {
 }
 
 sdcc::function DrawChar_Trans {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_Trans(u8 chr);"
   append-to "./msxgl/functions.c"
@@ -2184,6 +2185,7 @@ sdcc::function VDP_CommandCustomR36 {
 }
 
 sdcc::function VDP_CommandLINE {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandLINE(u16 dx, u16 dy, u16 nx, u16 ny, u8 col, u8 arg, u8 op);"
   append-to "./msxgl/functions.c"
@@ -2198,6 +2200,7 @@ sdcc::function VDP_CommandReadLoop {
 }
 
 sdcc::function VDP_CommandSetupR32 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandSetupR32(void);"
   append-to "./msxgl/functions.c"
@@ -2205,6 +2208,7 @@ sdcc::function VDP_CommandSetupR32 {
 }
 
 sdcc::function VDP_CommandSetupR36 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandSetupR36(void);"
   append-to "./msxgl/functions.c"
@@ -2212,7 +2216,7 @@ sdcc::function VDP_CommandSetupR36 {
 }
 
 sdcc::function VDP_CommandWait {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandWait(void) __PRESERVES(b, c, d, e, h, l, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2220,7 +2224,7 @@ sdcc::function VDP_CommandWait {
 }
 
 sdcc::function VDP_CommandWriteLoop {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandWriteLoop(const u8* addr) __FASTCALL __PRESERVES(d, e, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2319,7 +2323,7 @@ sdcc::function VDP_FillScreen_GM2 {
 }
 
 sdcc::function VDP_FillVRAM_128K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_FillVRAM_128K(u8 value, u16 destLow, u8 destHigh, u16 count);"
   append-to "./msxgl/functions.c"
@@ -2348,6 +2352,7 @@ sdcc::function VDP_GetColorTable_GM2 {
 }
 
 sdcc::function VDP_GetFrequency {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 VDP_GetFrequency(void);"
   append-to "./msxgl/functions.c"
@@ -2426,6 +2431,7 @@ sdcc::function VDP_HideSprite {
 }
 
 sdcc::function VDP_Initialize {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_Initialize(void);"
   append-to "./msxgl/functions.c"
@@ -2489,7 +2495,7 @@ sdcc::function VDP_Peek_128K {
 }
 
 sdcc::function VDP_Peek_16K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 VDP_Peek_16K(u16 src) __PRESERVES(b, c, d, e, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2504,7 +2510,7 @@ sdcc::function VDP_Peek_GM2 {
 }
 
 sdcc::function VDP_Poke_128K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_Poke_128K(u8 val, u16 destLow, u8 destHigh);"
   append-to "./msxgl/functions.c"
@@ -2512,7 +2518,7 @@ sdcc::function VDP_Poke_128K {
 }
 
 sdcc::function VDP_Poke_16K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_Poke_16K(u8 val, u16 dest) __PRESERVES(c, h, l, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2534,7 +2540,7 @@ sdcc::function VDP_ReadDefaultStatus {
 }
 
 sdcc::function VDP_ReadStatus {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 VDP_ReadStatus(u8 stat) __PRESERVES(b, c, d, e, h, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2542,7 +2548,7 @@ sdcc::function VDP_ReadStatus {
 }
 
 sdcc::function VDP_ReadVRAM_128K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_ReadVRAM_128K(u16 srcLow, u8 srcHigh, u8* dest, u16 count);"
   append-to "./msxgl/functions.c"
@@ -2550,7 +2556,7 @@ sdcc::function VDP_ReadVRAM_128K {
 }
 
 sdcc::function VDP_ReadVRAM_16K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_ReadVRAM_16K(u16 src, u8* dest, u16 count);"
   append-to "./msxgl/functions.c"
@@ -2566,7 +2572,7 @@ sdcc::function VDP_RegWrite {
 }
 
 sdcc::function VDP_RegWriteBak {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_RegWriteBak(u8 reg, u8 value) __PRESERVES(d, e, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2574,6 +2580,7 @@ sdcc::function VDP_RegWriteBak {
 }
 
 sdcc::function VDP_RegWriteBakMask {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_RegWriteBakMask(u8 idx, u8 mask, u8 value);"
   append-to "./msxgl/functions.c"
@@ -2805,6 +2812,7 @@ sdcc::function VDP_SetMode {
 }
 
 sdcc::function VDP_SetModeFlag {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeFlag(u8 flag);"
   append-to "./msxgl/functions.c"
@@ -2896,7 +2904,7 @@ sdcc::function VDP_SetPageAlternance {
 }
 
 sdcc::function VDP_SetPalette {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetPalette(const u8* pal) __FASTCALL __PRESERVES(d, e, iyl, iyh);"
   append-to "./msxgl/functions.c"
@@ -2904,7 +2912,7 @@ sdcc::function VDP_SetPalette {
 }
 
 sdcc::function VDP_SetPaletteEntry {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetPaletteEntry(u8 index, u16 color);"
   append-to "./msxgl/functions.c"
@@ -3093,7 +3101,7 @@ sdcc::function VDP_WriteLayout_GM2 {
 }
 
 sdcc::function VDP_WriteVRAM_128K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_WriteVRAM_128K(const u8* src, u16 destLow, u8 destHigh, u16 count);"
   append-to "./msxgl/functions.c"
@@ -3101,7 +3109,7 @@ sdcc::function VDP_WriteVRAM_128K {
 }
 
 sdcc::function VDP_WriteVRAM_16K {
-  includes [ "macros/vdp/ei-di.h" ]
+  includes [ "macros/vdp/ei-di.h", "macros/vdp/port.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_WriteVRAM_16K(const u8* src, u16 dest, u16 count);"
   append-to "./msxgl/functions.c"

@@ -1,6 +1,7 @@
 #pragma once
 #include "../../types/core.h"
 #include <stdint.h>
+#include "../../types/vdp/command.h"
 
 // Structure to store a sprite attribute.
 typedef struct VDP_Sprite
@@ -17,3 +18,9 @@ extern u8  g_SpriteAttributeHigh;
 
 // Sprite data buffer
 extern VDP_Sprite g_VDP_Sprite;
+
+// VDP register backup buffer
+extern u8 g_VDP_REGSAV[28];
+
+// VDP command buffer structure
+extern VDP_Command g_VDP_Command;
