@@ -1384,7 +1384,7 @@ return {
     end
     table.insert(functions, function_object)
     table.insert(translations,
-      "#define " .. name .. "(...) _USED_" .. name .. "(__VA_ARGS__)")
+      "#define " .. name .. " _USED_" .. name)
     for _, attribute in ipairs(function_object.current_attributes) do
       if attribute == ".OPTIONAL" then
         has_optional_function = true

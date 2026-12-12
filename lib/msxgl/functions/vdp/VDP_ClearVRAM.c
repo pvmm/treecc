@@ -8,6 +8,7 @@ void VDP_ClearVRAM();
 
 //-----------------------------------------------------------------------------
 // Clear the VRAM content
+#include "out/translations.h"
 void VDP_ClearVRAM()
 {
 	#if (MSX_VERSION & MSX_1)
@@ -16,7 +17,7 @@ void VDP_ClearVRAM()
 		u32 addr = 0;
 		loopx (8)
 		{
-			VDP_FillVRAM(0x00, addr & 0xFFFF, addr >> 16, 0x4000); // Clear VRAM by 16 KB step
+			VDP_FillVRAM_128K(0x00, addr & 0xFFFF, addr >> 16, 0x4000); // Clear VRAM by 16 KB step
 			addr += 0x4000;
 		}
 	#endif

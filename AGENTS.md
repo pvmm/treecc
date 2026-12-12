@@ -127,7 +127,7 @@ input paths and are not prefixed.
   * Assembly: `.ifdef _USED_<name>_FUNCTION` / `.endif`
   The function name keeps its declared case; only `_USED_` is uppercase.
 * Each function contributes
-  `#define <name>(...) _USED_<name>(__VA_ARGS__)` to `out/translations.h`.
+  `#define <name> _USED_<name>` to `out/translations.h`.
 * `out/defs.h` and `out/translations.h` always begin with `#pragma once`.
   `out/defs.asm` and `out/translations.asm` use equivalent ASxxxx include
   guards (`.ifndef` / `.define` / `.endif`).

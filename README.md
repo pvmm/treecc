@@ -201,7 +201,7 @@ prefixed. `.INCLUDE(...)` content paths are input paths and are not prefixed.
   The function name keeps its declared case; only the `_USED_` prefix is
   uppercase.
 * Each function also contributes the line
-  `#define <name>(...) _USED_<name>(__VA_ARGS__)` to `out/translations.h`.
+  `#define <name> _USED_<name>` to `out/translations.h`.
 * `out/defs.h` and `out/translations.h` always begin with `#pragma once`.
   `out/defs.asm` and `out/translations.asm` use equivalent ASxxxx include
   guards (`.ifndef` / `.define` / `.endif`).
