@@ -2169,7 +2169,7 @@ sdcc::function VDP_ClearVRAM {
 }
 
 sdcc::function VDP_CommandCustomR32 {
-  includes [ "types/vdp/command.h" ]
+  includes [ "types/vdp/command.h", "macros/vdp/regwrite.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandCustomR32(const VDP_Command* data);"
   append-to "./msxgl/functions.c"
@@ -2177,7 +2177,7 @@ sdcc::function VDP_CommandCustomR32 {
 }
 
 sdcc::function VDP_CommandCustomR36 {
-  includes [ "types/vdp/command.h" ]
+  includes [ "types/vdp/command.h", "macros/vdp/regwrite.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandCustomR36(const VDP_Command36* data);"
   append-to "./msxgl/functions.c"
@@ -2200,7 +2200,7 @@ sdcc::function VDP_CommandReadLoop {
 }
 
 sdcc::function VDP_CommandSetupR32 {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "macros/vdp/regwrite.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandSetupR32(void);"
   append-to "./msxgl/functions.c"
@@ -2208,7 +2208,7 @@ sdcc::function VDP_CommandSetupR32 {
 }
 
 sdcc::function VDP_CommandSetupR36 {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "macros/vdp/regwrite.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CommandSetupR36(void);"
   append-to "./msxgl/functions.c"

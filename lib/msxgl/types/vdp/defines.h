@@ -82,11 +82,23 @@ enum VDP_MODE
 #ifndef R01_IE0
 #define R01_IE0						0x20
 #endif
+#ifndef R01_MAG
+#define R01_MAG						0x01
+#endif
+#ifndef R01_ST
+#define R01_ST						0x02
+#endif
 #ifndef R08_SPD
 #define R08_SPD						0x02
 #endif
 #ifndef R09_IL
 #define R09_IL						0x08
+#endif
+#ifndef R09_EO
+#define R09_EO						0x04
+#endif
+#ifndef R09_NT
+#define R09_NT						0x02
 #endif
 #ifndef R09_LN
 #define R09_LN						0x80
