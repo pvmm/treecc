@@ -1,0 +1,9 @@
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::source main {
+  output-to "out/main.c"
+}
+
+actions {
+  default { }
+}

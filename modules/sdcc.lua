@@ -286,7 +286,7 @@ local function read_contents_file(path)
   if not closed then
     error(string.format("could not close contents include `%s`: %s", path, tostring(close_error)))
   end
-  return contents
+  return contents, resolved
 end
 
 local function read_contents_value(node, owner)
@@ -314,7 +314,9 @@ local function read_contents_value(node, owner)
       end
     end
     owner.contents_include = path.value
-    return read_contents_file(path.value)
+    local contents, resolved = read_contents_file(path.value)
+    owner.contents_include = resolved
+    return contents
   end
   return nil
 end
@@ -422,7 +424,9 @@ local function add_destination(function_object, list_name, path, label)
     end
   end
   table.insert(function_object[list_name], resolved)
-  function_object.language = is_c_function(function_object) and "c" or "asm"
+  if not function_object.language_explicit then
+    function_object.language = is_c_function(function_object) and "c" or "asm"
+  end
   print(string.format("sdcc::%s: received %s", label, resolved))
 end
 
@@ -522,6 +526,22 @@ local function collect_trim_contents(node, owner)
 
   for _, child in ipairs(node.children) do
     collect_trim_contents(child, owner)
+  end
+end
+
+local function collect_language(node, owner)
+  if node.type == "function_call" and node.name == "language" then
+    local arg = node.args[1]
+    local value = arg and (arg.value or (arg.children[1] and arg.children[1].value))
+    if value ~= "c" and value ~= "asm" then
+      error("language requires c or asm")
+    end
+    owner.language = value
+    owner.language_explicit = true
+    print(string.format("sdcc::language: %s", value))
+  end
+  for _, child in ipairs(node.children) do
+    collect_language(child, owner)
   end
 end
 
@@ -1458,6 +1478,31 @@ return {
       collect_trim_contents(context, source_object)
       collect_contents_interpolation(context, source_object)
       collect_source_metadata(context, source_object)
+      if not source_object.has_contents then
+        local name = variables["$sdcc::source"] or context_id
+        if source_object.language_explicit then
+          local ext = source_object.language == "c" and "c" or "asm"
+          local path = string.format("%s.%s", name, ext)
+          source_object.contents, source_object.contents_include = read_contents_file(path)
+        else
+          local c_path = string.format("%s.c", name)
+          local asm_path = string.format("%s.asm", name)
+          local c_file = io.open(resolve_recipe_path(c_path), "r")
+          local asm_file = io.open(resolve_recipe_path(asm_path), "r")
+          if c_file then
+            c_file:close()
+            source_object.contents, source_object.contents_include = read_contents_file(c_path)
+          elseif asm_file then
+            asm_file:close()
+            source_object.contents, source_object.contents_include = read_contents_file(asm_path)
+          else
+            error(string.format("sdcc::source `%s` has no contents and no default `%s` or `%s` file", context_id, c_path, asm_path))
+          end
+        end
+        source_object.has_contents = true
+        finalize_contents(source_object)
+        print(string.format("sdcc::source contents: defaulted to %s", source_object.contents_include))
+      end
       write_source_file(source_object)
     end)
     restore_variables(saved_variables)
@@ -1530,7 +1575,31 @@ return {
       collect_contents_interpolation(context, function_object)
       collect_contents(context, function_object)
       if not function_object.has_contents then
-        error("sdcc::function requires contents")
+        local name = variables["$sdcc::function"] or function_object.name
+        if function_object.language_explicit then
+          local ext = function_object.language == "c" and "c" or "asm"
+          local path = string.format("%s.%s", name, ext)
+          function_object.contents, function_object.contents_include = read_contents_file(path)
+        else
+          local c_path = string.format("%s.c", name)
+          local asm_path = string.format("%s.asm", name)
+          local c_file = io.open(resolve_recipe_path(c_path), "r")
+          local asm_file = io.open(resolve_recipe_path(asm_path), "r")
+          if c_file then
+            c_file:close()
+            function_object.language = "c"
+            function_object.contents, function_object.contents_include = read_contents_file(c_path)
+          elseif asm_file then
+            asm_file:close()
+            function_object.language = "asm"
+            function_object.contents, function_object.contents_include = read_contents_file(asm_path)
+          else
+            error(string.format("sdcc::function `%s` has no contents and no default `%s` or `%s` file", function_object.name, c_path, asm_path))
+          end
+        end
+        function_object.has_contents = true
+        finalize_contents(function_object)
+        print(string.format("sdcc::function contents: defaulted to %s", function_object.contents_include))
       end
       if #function_object.append_to == 0 and #function_object.output_to == 0 then
         error("sdcc::function requires append-to or output-to")

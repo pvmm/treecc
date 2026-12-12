@@ -1,0 +1,2 @@
+main_asm:
+	ret

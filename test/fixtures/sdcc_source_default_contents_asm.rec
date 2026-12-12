@@ -1,0 +1,9 @@
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::source main_asm {
+  output-to "out/main_asm.asm"
+}
+
+actions {
+  default { }
+}

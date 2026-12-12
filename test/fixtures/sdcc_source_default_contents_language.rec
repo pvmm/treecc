@@ -1,0 +1,10 @@
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::source main_lang {
+  language c
+  output-to "out/main_lang.c"
+}
+
+actions {
+  default { }
+}

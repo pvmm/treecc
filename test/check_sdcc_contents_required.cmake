@@ -15,7 +15,7 @@ execute_process(
 if(result EQUAL 0)
   message(FATAL_ERROR "TreeCC unexpectedly succeeded:\n${stdout}\n${stderr}")
 endif()
-if(NOT stderr MATCHES "sdcc::function requires contents")
+if(NOT stderr MATCHES "sdcc::function `missing_contents` has no contents and no default `missing_contents.c` or `missing_contents.asm` file")
   message(FATAL_ERROR "Expected missing-contents error, got:\n${stdout}\n${stderr}")
 endif()
 if(EXISTS "${WORKING_DIRECTORY}/out/missing_contents.c")
