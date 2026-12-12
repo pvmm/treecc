@@ -6,8 +6,22 @@ ruleset {
 
 sdcc::function print {
   attributes [ .OPTIONAL .SIZE ]
+  signature "void print(void);"
+  output-to "print.c"
+  delimiters [ "======" ]
+  contents
+======
+void print(void) {}
+======
 }
 
 sdcc::function plain {
   attributes []
+  signature "void plain(void);"
+  output-to "plain.c"
+  delimiters [ "======" ]
+  contents
+======
+void plain(void) {}
+======
 }
