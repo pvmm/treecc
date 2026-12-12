@@ -1290,33 +1290,37 @@ local function link_source(parameter)
   command = command .. " -o " .. shell_quote(ihx_path)
 
   local inputs = { rel_path }
+  local seen_inputs = { [rel_path] = true }
   write_prototypes()
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then
         local function_base = source_basename(path)
         local function_rel = out_path(function_base .. "_c.rel")
-        local created, create_error =
-          treecc.create_parent_directories(function_rel)
-        if not created then
-          error("could not create parent directories for `" .. function_rel ..
-            "`: " .. create_error)
+        if not seen_inputs[function_rel] then
+          seen_inputs[function_rel] = true
+          local created, create_error =
+            treecc.create_parent_directories(function_rel)
+          if not created then
+            error("could not create parent directories for `" .. function_rel ..
+              "`: " .. create_error)
+          end
+          local compile_command = shell_quote(sdcc_executable) .. " -c"
+          if sdcc_target then
+            compile_command = compile_command .. " -m" .. sdcc_target
+          end
+          for _, option in ipairs(compile_options) do
+            compile_command = compile_command .. " " .. shell_quote(option)
+          end
+          for _, include_dir in ipairs(include_dirs) do
+            compile_command = compile_command .. " -I" .. shell_quote(include_dir)
+          end
+          compile_command = compile_command .. " -o " ..
+            shell_quote(function_rel) .. " " .. shell_quote(path)
+          run_external(compile_command,
+            "SDCC compilation of `" .. path .. "`")
+          table.insert(inputs, function_rel)
         end
-        local compile_command = shell_quote(sdcc_executable) .. " -c"
-        if sdcc_target then
-          compile_command = compile_command .. " -m" .. sdcc_target
-        end
-        for _, option in ipairs(compile_options) do
-          compile_command = compile_command .. " " .. shell_quote(option)
-        end
-        for _, include_dir in ipairs(include_dirs) do
-          compile_command = compile_command .. " -I" .. shell_quote(include_dir)
-        end
-        compile_command = compile_command .. " -o " ..
-          shell_quote(function_rel) .. " " .. shell_quote(path)
-        run_external(compile_command,
-          "SDCC compilation of `" .. path .. "`")
-        table.insert(inputs, function_rel)
       elseif path:lower():match("%.asm$") then
         local function_base = source_basename(path)
         local function_rel = out_path(function_base .. ".rel")
