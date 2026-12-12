@@ -1,6 +1,7 @@
 // Generated from lib/msxgl/functions.
 // Include this file after the SDCC ruleset has been loaded.
 
+sdcc::c-includes [ "msxgl_config.h" ]
 sdcc::function-includes [ "types/core.h", "types/vdp/vaddr.h", "types/vdp/defines.h", "types/color/color.h" ]
 
 // bios.h

@@ -96,6 +96,7 @@ local functions = {}
 local sources = {}
 local compile_options = {}
 local link_options = {}
+local c_includes = {}
 local variables = _G.treecc_variables or {}
 _G.treecc_variables = variables
 local used_symbols = {}
@@ -632,13 +633,21 @@ local function collect_contents(node, function_object)
       end
       function_object.contents = function_includes .. function_object.contents
     end
-    local include_lines = function_object.language == "c"
-      and ("#include \"../msxgl_config.h\"\n" ..
-           "#include \"" .. out_path("defs.h") .. "\"\n" ..
-           "#include \"" .. out_path("translations.h") .. "\"\n" ..
-           "#include \"" .. out_path("prototypes.h") .. "\"\n")
-      or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
-           ".include \"" .. out_path("translations.asm") .. "\"\n")
+    local include_lines
+    if function_object.language == "c" then
+      include_lines = ""
+      for _, include in ipairs(c_includes) do
+        include_lines = include_lines .. format_include_line(include, "c")
+      end
+      include_lines = include_lines ..
+        "#include \"" .. out_path("defs.h") .. "\"\n" ..
+        "#include \"" .. out_path("translations.h") .. "\"\n" ..
+        "#include \"" .. out_path("prototypes.h") .. "\"\n"
+    else
+      include_lines = ".include \"" .. out_path("defs.asm") .. "\"\n" ..
+        ".include \"" .. out_path("translations.asm") .. "\"\n" ..
+        ".include \"" .. out_path("prototypes.asm") .. "\"\n"
+    end
     function_object.include_lines = include_lines
     print("sdcc::contents: received " .. function_object.contents)
   end
@@ -1127,10 +1136,13 @@ local function compile_function_for_scan(function_object)
 
   local content = ""
   if language == "c" then
-    content = '#include "../msxgl_config.h"\n'
-      .. '#include "out/defs.h"\n'
-      .. '#include "translations.h"\n'
-      .. '#include "prototypes.h"\n'
+    for _, include in ipairs(c_includes) do
+      content = content .. format_include_line(include, "c")
+    end
+    content = content
+      .. '#include "' .. out_path("defs.h") .. '"\n'
+      .. '#include "' .. out_path("translations.h") .. '"\n'
+      .. '#include "' .. out_path("prototypes.h") .. '"\n'
   end
   content = content .. (function_object.contents or "")
 
@@ -1594,6 +1606,23 @@ return {
     end
     file_function_includes[key] = values
     print("sdcc::function-includes: [" .. table.concat(values, ", ") .. "]")
+  end,
+
+  ["sdcc::c-includes"] = function(command)
+    local list = command.args[1]
+    if not list or list.type ~= "list" then
+      error("sdcc::c-includes requires a list")
+    end
+    local values = {}
+    for _, argument in ipairs(list.children) do
+      local value = argument.children[1]
+      if not value or value.type ~= "string" then
+        error("sdcc::c-includes entries must be strings")
+      end
+      values[#values + 1] = value.value
+    end
+    c_includes = values
+    print("sdcc::c-includes: [" .. table.concat(c_includes, ", ") .. "]")
   end,
 
   ["sdcc::clean"] = function()
