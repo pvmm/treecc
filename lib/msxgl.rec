@@ -3196,3 +3196,24 @@ bool g_VDPInitilized = FALSE;
 ======
   append-to "msxgl.c"
 }
+
+sdcc::function DEBUG_INIT {
+  attributes [ .OPTIONAL ]
+  signature "void DEBUG_INIT();"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/debug/DEBUG_INIT.c")
+}
+
+sdcc::function DEBUG_LOG {
+  attributes [ .OPTIONAL ]
+  signature "void DEBUG_LOG(const c8* msg);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/debug/DEBUG_LOG.c")
+}
+
+sdcc::function DEBUG_PRINT {
+  attributes [ .OPTIONAL ]
+  signature "void DEBUG_PRINT(const c8* format, ...);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/debug/DEBUG_PRINT.c")
+}

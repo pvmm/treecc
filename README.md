@@ -1,13 +1,16 @@
 # TreeCC
 
-TreeCC is a language and application for describing and orchestrating compiler
-toolchains through extensible, high-level project recipes. The app reads a
-recipe and a definitions file, loads the requested modules, and dispatches
-namespaced commands to those modules. Its goal is to provide one consistent
-interface for defining project build workflows across compilers and tools.
-TreeCC was designed to work around shortcomings in individual compilers and
-assemblers by providing a shared, high-level way to express and orchestrate
-their workflows.
+TreeCC is a language and tool for describing build workflows as extensible,
+high-level recipes. It reads a recipe (and optionally a definitions file),
+loads the requested modules, and dispatches namespaced commands to handlers
+that drive compilers and other tools.
+
+TreeCC is designed to work around shortcomings in individual compilers and
+assemblers by providing one consistent way to express and orchestrate their
+workflows. It can also use compiler outputs to decide what a build actually
+needs: compile code, scan emitted symbols/listings, and include only referenced
+resources. This makes it useful both for multi-stage toolchain coordination and
+for trimming unused code.
 
 ## Example workflow
 
@@ -27,6 +30,18 @@ This example illustrates the kind of multi-stage compiler and assembler
 coordination TreeCC is designed to describe. The SDCC module currently handles
 the source generation, compilation, linking, and generated usage-header steps;
 later stages such as ROM conversion and emulator launch remain placeholders.
+
+## How TreeCC trims unused code
+
+TreeCC uses the compiler itself to discover what a program actually needs.
+Instead of guessing dependencies up front, it compiles a module or function,
+reads the symbols referenced by the resulting object/listing output, and then
+decides which other declared resources must be linked in.
+
+This compile-and-scan strategy automatically trims binaries by leaving out
+functions (and, later, variables) that are never used. The mechanism is
+currently implemented for optional functions; applying the same approach to
+variables is planned next.
 
 TreeCC is an early-stage implementation. The current app parses its input,
 loads Lua handlers and dynamic modules, and executes selected action rules.
