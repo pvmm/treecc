@@ -634,8 +634,7 @@ local function collect_contents(node, function_object)
     end
     local include_lines = function_object.language == "c"
       and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
-           "#include \"" .. out_path("translations.h") .. "\"\n" ..
-           "#include \"" .. out_path("prototypes.h") .. "\"\n")
+           "#include \"" .. out_path("translations.h") .. "\"\n")
       or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
            ".include \"" .. out_path("translations.asm") .. "\"\n")
     function_object.include_lines = include_lines
@@ -876,7 +875,10 @@ local function write_source_file(source_object)
     for _, include in ipairs(function_object.includes or {}) do
       if not seen_function_includes[include] then
         seen_function_includes[include] = true
-        content = content .. format_include_line(include, "c")
+        local base = include:match("([^/\\]+)$") or include
+        if base ~= "core.h" then
+          content = content .. format_include_line(include, "c")
+        end
       end
     end
   end
@@ -913,54 +915,7 @@ local function source_basename(filename)
 end
 
 
-local function function_signatures_text(language)
-  local lines = {}
-  for _, function_object in ipairs(functions) do
-    if function_object.signature and function_object.language == language then
-      table.insert(lines, function_object.signature)
-    end
-  end
-  if #lines == 0 then
-    return ""
-  end
-  return table.concat(lines, "\n") .. "\n"
-end
-
-local function write_prototypes()
-  local content = "#pragma once\n"
-  local seen = {}
-  for _, function_object in ipairs(functions) do
-    for _, include in ipairs(function_object.includes or {}) do
-      if not seen[include] then
-        seen[include] = true
-        content = content .. format_include_line(include, "c")
-      end
-    end
-  end
-  content = content .. function_signatures_text("c")
-  local path = out_path("prototypes.h")
-  local directories_created, directory_error =
-    treecc.create_parent_directories(path)
-  if not directories_created then
-    error("could not create parent directories for `" .. path .. "`: " ..
-      directory_error)
-  end
-  local output, open_error = io.open(path, "wb")
-  if not output then
-    error("could not open `" .. path .. "` for writing: " .. open_error)
-  end
-  local written, write_error = output:write(content)
-  if not written then
-    output:close()
-    error("could not write to `" .. path .. "`: " .. write_error)
-  end
-  local closed, close_error = output:close()
-  if not closed then
-    error("could not finish writing `" .. path .. "`: " .. close_error)
-  end
-end
 local function compile_source(source_object)
-  --write_prototypes()
   local base = source_basename(source_object.filename)
   local rel_path = out_path(base .. ".rel")
   local directories_created, directory_error =
@@ -998,25 +953,7 @@ local function compile_source(source_object)
   return out_path(base .. ".lst")
 end
 
-local function write_used_defs(lst_path)
-  local content = ""
-  local input = io.open(lst_path, "r")
-  if input then
-    content = input:read("*a") or ""
-    input:close()
-  end
-
-  for _, function_object in ipairs(functions) do
-    local symbol = "_USED_" .. function_object.name
-    -- include "_USED_<function>_FUNCTION" for each used function
-    local macro = "_USED_" .. function_object.name .. "_FUNCTION"
-    if not used_symbols[macro] and content:find(symbol, 1, true) then
-      used_symbols[macro] = true
-      used_symbol_languages[macro] = function_object.language
-      table.insert(used_symbols, macro)
-    end
-  end
-
+local function write_defs_files()
   local function write_defs_file(path, language, header, footer, format_line)
     local symbols = {}
     for _, symbol in ipairs(used_symbols) do
@@ -1073,6 +1010,89 @@ local function write_used_defs(lst_path)
     end)
 end
 
+local function function_signatures_text(language)
+  local lines = {}
+  for _, function_object in ipairs(functions) do
+    if function_object.signature and function_object.language == language then
+      table.insert(lines, function_object.signature)
+    end
+  end
+  if #lines == 0 then
+    return ""
+  end
+  return table.concat(lines, "\n") .. "\n"
+end
+
+local function write_prototypes()
+  local content = "#pragma once\n"
+  local seen = {}
+  for _, function_object in ipairs(functions) do
+    for _, include in ipairs(function_object.includes or {}) do
+      if not seen[include] then
+        seen[include] = true
+        content = content .. format_include_line(include, "c")
+      end
+    end
+  end
+  content = content .. function_signatures_text("c")
+  local path = out_path("prototypes.h")
+  local directories_created, directory_error =
+    treecc.create_parent_directories(path)
+  if not directories_created then
+    error("could not create parent directories for `" .. path .. "`: " ..
+      directory_error)
+  end
+  local output, open_error = io.open(path, "wb")
+  if not output then
+    error("could not open `" .. path .. "` for writing: " .. open_error)
+  end
+  local written, write_error = output:write(content)
+  if not written then
+    output:close()
+    error("could not write to `" .. path .. "`: " .. write_error)
+  end
+  local closed, close_error = output:close()
+  if not closed then
+    error("could not finish writing `" .. path .. "`: " .. close_error)
+  end
+end
+
+local function scan_lst_for_used(lst_path)
+  local content = ""
+  local input = io.open(lst_path, "r")
+  if input then
+    content = input:read("*a") or ""
+    input:close()
+  end
+
+  local found = {}
+  for _, function_object in ipairs(functions) do
+    local symbol = "_USED_" .. function_object.name
+    local macro = "_USED_" .. function_object.name .. "_FUNCTION"
+    if not used_symbols[macro] and content:find(symbol, 1, true) then
+      used_symbols[macro] = true
+      used_symbol_languages[macro] = function_object.language
+      table.insert(used_symbols, macro)
+      table.insert(found, function_object)
+    end
+  end
+  return found
+end
+
+local function collect_include_dirs()
+  local include_dirs = {}
+  local seen = {}
+  for _, source_object in ipairs(sources) do
+    for _, include_dir in ipairs(source_object.include_dirs) do
+      if not seen[include_dir] then
+        seen[include_dir] = true
+        table.insert(include_dirs, include_dir)
+      end
+    end
+  end
+  return include_dirs
+end
+
 local function assembler_executable()
   local prefix = sdcc_executable:match("^(.*[/\\])") or ""
   local name = "sdasz80"
@@ -1086,6 +1106,115 @@ local function assembler_executable()
     end
   end
   return prefix .. name
+end
+
+local function compile_function_for_scan(function_object)
+  local name = function_object.name
+  local language = function_object.language or "asm"
+  local ext = (language == "c") and ".c" or ".asm"
+  local scan_base = "_scan_" .. name .. ext
+  local scan_path = out_path(scan_base)
+  local rel_path = out_path("_scan_" .. name .. ".rel")
+  local lst_path = out_path("_scan_" .. name .. ".lst")
+
+  local directories_created, directory_error =
+    treecc.create_parent_directories(scan_path)
+  if not directories_created then
+    return {}
+  end
+
+  local content = ""
+  if language == "c" then
+    content = '#include "../msxgl_config.h"\n'
+      .. '#include "out/defs.h"\n'
+      .. '#include "translations.h"\n'
+      .. '#include "prototypes.h"\n'
+  end
+  content = content .. (function_object.contents or "")
+
+  local output, open_error = io.open(scan_path, "wb")
+  if not output then
+    return {}
+  end
+  output:write(content)
+  output:close()
+
+  local command
+  if language == "c" then
+    command = shell_quote(sdcc_executable) .. " -c"
+    if sdcc_target then
+      command = command .. " -m" .. sdcc_target
+    end
+    for _, option in ipairs(compile_options) do
+      command = command .. " " .. shell_quote(option)
+    end
+    for _, include_dir in ipairs(collect_include_dirs()) do
+      command = command .. " -I" .. shell_quote(include_dir)
+    end
+    command = command .. " -o " .. shell_quote(rel_path) ..
+      " " .. shell_quote(scan_path)
+  else
+    local assembler = assembler_executable()
+    command = shell_quote(assembler) .. " -o " .. shell_quote(rel_path) ..
+      " " .. shell_quote(scan_path)
+  end
+
+  print_command(command)
+  local handle = io.popen(command .. " 2>&1", "r")
+  if not handle then
+    return {}
+  end
+  handle:read("*a")
+  local ok = handle:close()
+  if ok ~= true then
+    -- retry without msxgl_config for C files? user said add it; if missing, try without
+    if language == "c" then
+      local retry_content = '#include "out/defs.h"\n'
+        .. '#include "translations.h"\n'
+        .. '#include "prototypes.h"\n'
+        .. (function_object.contents or "")
+      local out2 = io.open(scan_path, "wb")
+      if out2 then
+        out2:write(retry_content)
+        out2:close()
+        print_command(command)
+        local h2 = io.popen(command .. " 2>&1", "r")
+        if h2 then
+          h2:read("*a")
+          local ok2 = h2:close()
+          if ok2 == true then
+            return { lst_path }
+          end
+        end
+      end
+    end
+    return {}
+  end
+  return { lst_path }
+end
+
+local function write_used_defs(lst_path)
+  write_prototypes()
+  local pending = scan_lst_for_used(lst_path)
+  write_defs_files()
+  local guard = 0
+  while #pending > 0 and guard < 64 do
+    guard = guard + 1
+    write_prototypes()
+      local next_pending = {}
+    for _, function_object in ipairs(pending) do
+      local lsts = compile_function_for_scan(function_object)
+      for _, lst in ipairs(lsts) do
+        for _, found in ipairs(scan_lst_for_used(lst)) do
+          table.insert(next_pending, found)
+        end
+      end
+    end
+    if #next_pending > 0 then
+      write_defs_files()
+    end
+    pending = next_pending
+  end
 end
 
 local function run_external(command, description)
@@ -1159,7 +1288,6 @@ local function link_source(parameter)
   command = command .. " -o " .. shell_quote(ihx_path)
 
   local inputs = { rel_path }
-  --write_prototypes()
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then

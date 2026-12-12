@@ -1,5 +1,7 @@
 #pragma once
+#if !defined(__MSXGL_CORE_TYPES__)
 #include "../core.h"
+#endif
 
 typedef struct BIOS_SpriteAttributes
 {

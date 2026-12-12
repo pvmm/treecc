@@ -1,5 +1,7 @@
 #pragma once
+#if !defined(__MSXGL_CORE_TYPES__)
 #include "../core.h"
+#endif
 
 // Structure used to store register data for VDP command
 typedef struct VDP_Command

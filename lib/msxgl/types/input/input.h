@@ -1,5 +1,7 @@
 #pragma once
+#if !defined(__MSXGL_CORE_TYPES__)
 #include "../core.h"
+#endif
 
 #define INPUT_PORT1_LOW				0b00000011
 #define INPUT_PORT1_HIGH			0b00010011

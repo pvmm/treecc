@@ -31,7 +31,7 @@ endif()
 
 file(READ "${WORKING_DIRECTORY}/out/translations.h" translations_header)
 set(expected_translations_header
-  "#pragma once\n#define optional_c(...) _USED_optional_c(__VA_ARGS__)\n#define optional_asm(...) _USED_optional_asm(__VA_ARGS__)\n")
+  "#pragma once\n#define optional_c _USED_optional_c\n#define optional_asm _USED_optional_asm\n")
 if(NOT translations_header STREQUAL expected_translations_header)
   message(FATAL_ERROR "Unexpected translations.h: [${translations_header}]")
 endif()

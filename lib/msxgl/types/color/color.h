@@ -1,5 +1,7 @@
 #pragma once
+#if !defined(__MSXGL_CORE_TYPES__)
 #include "../core.h"
+#endif
 
 // Merge 2 x 4-bits colors on 1 byte
 #ifndef COLOR_MERGE

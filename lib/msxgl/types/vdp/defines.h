@@ -1,5 +1,7 @@
 #pragma once
+#if !defined(__MSXGL_CORE_TYPES__)
 #include "../core.h"
+#endif
 #include "msxgl_config.h"
 
 // VDP command operations
