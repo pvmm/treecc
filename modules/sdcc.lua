@@ -8,7 +8,7 @@ local function configured_sdcc_path()
     return nil
   end
 
-  local config = io.open(home .. "/.config/treecc", "r")
+  local config = io.open(string.format("%s/.config/treecc", home), "r")
   if not config then
     return nil
   end
@@ -35,15 +35,16 @@ local function configured_sdcc_path()
 end
 
 local function shell_quote(value)
-  return "'" .. value:gsub("'", "'\"'\"'") .. "'"
+  local escaped = value:gsub("'", [['"'"']])
+  return string.format("'%s'", escaped)
 end
 
 local function print_command(command)
-  io.stderr:write(command .. "\n")
+  io.stderr:write(string.format("%s\n", command))
 end
 
 local function is_working_sdcc(path)
-  local command = io.popen(shell_quote(path .. "/sdcc") .. " --version >/dev/null 2>&1", "r")
+  local command = io.popen(string.format("%s --version >/dev/null 2>&1", shell_quote(string.format("%s/sdcc", path))), "r")
   if not command then
     return false
   end
@@ -60,7 +61,7 @@ local fallback_sdcc_directory = "/usr/libexec/sdcc"
 local function bootstrap()
   local configured_path = configured_sdcc_path()
   if configured_path and is_working_sdcc(configured_path) then
-    sdcc_executable = configured_path .. "/sdcc"
+    sdcc_executable = string.format("%s/sdcc", configured_path)
     return
   end
 
@@ -77,17 +78,14 @@ local function bootstrap()
   end
 
   if is_working_sdcc(fallback_sdcc_directory) then
-    sdcc_executable = fallback_sdcc_directory .. "/sdcc"
+    sdcc_executable = string.format("%s/sdcc", fallback_sdcc_directory)
     return
   end
 
   if configured_path then
-    error("SDCC configured at '" .. configured_path ..
-      "' is not a working compiler, 'sdcc' was not found in PATH, and " ..
-      fallback_sdcc_directory .. "/sdcc is unavailable")
+    error(string.format("SDCC configured at '%s' is not a working compiler, 'sdcc' was not found in PATH, and %s/sdcc is unavailable", configured_path, fallback_sdcc_directory))
   end
-  error("SDCC compiler 'sdcc' was not found in PATH and " ..
-    fallback_sdcc_directory .. "/sdcc is unavailable")
+  error(string.format("SDCC compiler 'sdcc' was not found in PATH and %s/sdcc is unavailable", fallback_sdcc_directory))
 end
 
 bootstrap()
@@ -139,17 +137,17 @@ local function interpolate(value, preserve_undefined)
       if name ~= "" and (not braced or close_brace) then
         local variable_name = name:gsub(":+$", "")
         local trailing_colons = name:sub(#variable_name + 1)
-        local replacement = variables["$" .. variable_name]
+        local replacement = variables[string.format("$%s", variable_name)]
         if replacement == nil then
           if not preserve_undefined then
-            error("undefined variable `$" .. variable_name .. "`")
+            error(string.format("undefined variable `$%s`", variable_name))
           end
           table.insert(result, value:sub(dollar, name_end - 1))
           if close_brace then
             table.insert(result, "}")
           end
         else
-          table.insert(result, replacement .. trailing_colons)
+          table.insert(result, string.format("%s%s", replacement, trailing_colons))
         end
         cursor = name_end + (close_brace and 1 or 0)
       else
@@ -188,7 +186,7 @@ local function process_context(node, scope_id)
       variables[variable.value] = tostring(value.value)
       if scope_id then
         local local_name = variable.value:gsub("^$", "")
-        variables["$" .. scope_id .. "::" .. local_name:gsub("^%$", "")] =
+        variables[string.format("$%s::%s", scope_id, local_name:gsub("^%$", ""))] =
           tostring(value.value)
       end
     elseif node.name == "debug" then
@@ -220,13 +218,12 @@ local function collect_attributes(node, function_object)
         error("attributes entries must be names")
       end
       if not attributes[attribute.value] then
-        error("unsupported SDCC attribute `" .. attribute.value .. "`")
+        error(string.format("unsupported SDCC attribute `%s`", attribute.value))
       end
       table.insert(function_object.current_attributes, attribute.value)
     end
 
-    print("sdcc::current_attributes: [" ..
-      table.concat(function_object.current_attributes, ", ") .. "]")
+    print(string.format("sdcc::current_attributes: [%s]", table.concat(function_object.current_attributes, ", ")))
   end
 
   for _, child in ipairs(node.children) do
@@ -265,7 +262,7 @@ local function resolve_recipe_path(path)
   if recipe_path ~= "" then
     local directory = recipe_path:match("^(.*[/\\])")
     if directory then
-      resolved = directory .. path
+      resolved = string.format("%s%s", directory, path)
     end
   end
   return resolved
@@ -279,17 +276,15 @@ local function read_contents_file(path)
   local resolved = resolve_recipe_path(path)
   local file, open_error = io.open(resolved, "r")
   if not file then
-    error("could not open contents include `" .. path .. "`: " ..
-      tostring(open_error))
+    error(string.format("could not open contents include `%s`: %s", path, tostring(open_error)))
   end
   local contents = file:read("*a")
   local closed, close_error = file:close()
   if not contents then
-    error("could not read contents include `" .. path .. "`")
+    error(string.format("could not read contents include `%s`", path))
   end
   if not closed then
-    error("could not close contents include `" .. path .. "`: " ..
-      tostring(close_error))
+    error(string.format("could not close contents include `%s`: %s", path, tostring(close_error)))
   end
   return contents
 end
@@ -315,8 +310,7 @@ local function read_contents_value(node, owner)
     end
     for _, destination in ipairs(destinations) do
       if destination == path.value then
-        error("contents .INCLUDE `" .. path.value ..
-          "` cannot be the same as append-to/output-to destination")
+        error(string.format("contents .INCLUDE `%s` cannot be the same as append-to/output-to destination", path.value))
       end
     end
     owner.contents_include = path.value
@@ -329,7 +323,7 @@ local function prefixed_path(path)
   if output_prefix == "" or path:match("^/") then
     return path
   end
-  return output_prefix .. path
+  return string.format("%s%s", output_prefix, path)
 end
 
 local function output_dir()
@@ -340,7 +334,7 @@ local function output_dir()
 end
 
 local function out_path(name)
-  return output_dir() .. name
+  return string.format("%s%s", output_dir(), name)
 end
 
 local function copy_function_include(path)
@@ -356,10 +350,10 @@ local function copy_function_include(path)
     if input then
       source = resolved
     else
-      local msxgl_resolved = resolve_recipe_path("msxgl/" .. path)
+      local msxgl_resolved = resolve_recipe_path(string.format("msxgl/%s", path))
       input = io.open(msxgl_resolved, "rb")
       if not input then
-        error("could not open include `" .. path .. "` (resolved to `" .. resolved .. "`)")
+        error(string.format("could not open include `%s` (resolved to `%s`)", path, resolved))
       end
       source = msxgl_resolved
     end
@@ -367,26 +361,25 @@ local function copy_function_include(path)
   local content = input:read("*a")
   input:close()
   if not content then
-    error("could not read include `" .. path .. "`")
+    error(string.format("could not read include `%s`", path))
   end
 
-  local destination = out_path("includes/" .. path)
+  local destination = out_path(string.format("includes/%s", path))
   local directories_created, directory_error =
     treecc.create_parent_directories(destination)
   if not directories_created then
-    error("could not create parent directories for `" .. destination .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", destination, directory_error))
   end
   local output, open_error = io.open(destination, "wb")
   if not output then
-    error("could not open `" .. destination .. "` for writing: " .. open_error)
+    error(string.format("could not open `%s` for writing: %s", destination, open_error))
   end
   local written, write_error = output:write(content)
   output:close()
   if not written then
-    error("could not write to `" .. destination .. "`: " .. write_error)
+    error(string.format("could not write to `%s`: %s", destination, write_error))
   end
-  print("sdcc::include: copied " .. source .. " -> " .. destination)
+  print(string.format("sdcc::include: copied %s -> %s", source, destination))
   return destination
 end
 
@@ -406,36 +399,31 @@ end
 
 local function add_destination(function_object, list_name, path, label)
   if not path then
-    error("sdcc::" .. label .. " requires a path")
+    error(string.format("sdcc::%s requires a path", label))
   end
   if function_object.contents_include == path then
-    error("sdcc::function destination `" .. path ..
-      "` cannot be the same as contents .INCLUDE")
+    error(string.format("sdcc::function destination `%s` cannot be the same as contents .INCLUDE", path))
   end
   local resolved = prefixed_path(path)
   for _, existing in ipairs(function_object.append_to) do
     if existing == resolved then
       if list_name == "output_to" then
-        error("sdcc::function destination `" .. resolved ..
-          "` cannot be used by both append-to and output-to")
+        error(string.format("sdcc::function destination `%s` cannot be used by both append-to and output-to", resolved))
       end
-      error("sdcc::function destination `" .. resolved ..
-        "` is already used by append-to")
+      error(string.format("sdcc::function destination `%s` is already used by append-to", resolved))
     end
   end
   for _, existing in ipairs(function_object.output_to) do
     if existing == resolved then
       if list_name == "append_to" then
-        error("sdcc::function destination `" .. resolved ..
-          "` cannot be used by both append-to and output-to")
+        error(string.format("sdcc::function destination `%s` cannot be used by both append-to and output-to", resolved))
       end
-      error("sdcc::function destination `" .. resolved ..
-        "` is already used by output-to")
+      error(string.format("sdcc::function destination `%s` is already used by output-to", resolved))
     end
   end
   table.insert(function_object[list_name], resolved)
   function_object.language = is_c_function(function_object) and "c" or "asm"
-  print("sdcc::" .. label .. ": received " .. resolved)
+  print(string.format("sdcc::%s: received %s", label, resolved))
 end
 
 local function collect_destinations(node, function_object)
@@ -458,7 +446,7 @@ local function collect_signature(node, function_object)
       error("signature requires a string")
     end
     function_object.signature = signature
-    print("sdcc::signature: " .. signature)
+    print(string.format("sdcc::signature: %s", signature))
   end
   for _, child in ipairs(node.children) do
     collect_signature(child, function_object)
@@ -481,8 +469,7 @@ local function collect_delimiters(node, function_object)
       table.insert(received_delimiters, value.value)
     end
     function_object.delimiters = received_delimiters
-    print("sdcc::delimiters: received [" ..
-      table.concat(function_object.delimiters, ", ") .. "]")
+    print(string.format("sdcc::delimiters: received [%s]", table.concat(function_object.delimiters, ", ")))
   end
 
   for _, child in ipairs(node.children) do
@@ -515,7 +502,7 @@ local function collect_includes(node, owner)
     for _, value in ipairs(values) do
       table.insert(owner.includes, value)
     end
-    print("sdcc::includes: [" .. table.concat(owner.includes, ", ") .. "]")
+    print(string.format("sdcc::includes: [%s]", table.concat(owner.includes, ", ")))
   end
 
   for _, child in ipairs(node.children) do
@@ -530,7 +517,7 @@ local function collect_trim_contents(node, owner)
       error("trim-contents requires left, right, or both")
     end
     owner.trim_contents = option
-    print("sdcc::trim-contents: " .. option)
+    print(string.format("sdcc::trim-contents: %s", option))
   end
 
   for _, child in ipairs(node.children) do
@@ -545,7 +532,7 @@ local function collect_contents_interpolation(node, owner)
       error("contents-interpolation requires true or false")
     end
     owner.contents_interpolation = option == "true"
-    print("sdcc::contents-interpolation: " .. option)
+    print(string.format("sdcc::contents-interpolation: %s", option))
   end
 
   for _, child in ipairs(node.children) do
@@ -566,14 +553,14 @@ end
 local function format_include_line(include, language)
   if include:match("^<.*>$") or include:match('^".*"$') then
     if language == "c" then
-      return "#include " .. include .. "\n"
+      return string.format("#include %s\n", include)
     end
-    return ".include " .. include .. "\n"
+    return string.format(".include %s\n", include)
   end
   if language == "c" then
-    return "#include \"" .. include .. "\"\n"
+    return string.format('#include "%s"\n', include)
   end
-  return ".include \"" .. include .. "\"\n"
+  return string.format('.include "%s"\n', include)
 end
 
 local function finalize_contents(owner)
@@ -602,8 +589,7 @@ local function collect_contents(node, function_object)
     finalize_contents(function_object)
     local function_includes = ""
     for _, include in ipairs(function_object.includes or {}) do
-      function_includes = function_includes ..
-        format_include_line(include, function_object.language)
+      function_includes = string.format("%s%s", function_includes, format_include_line(include, function_object.language))
     end
     local is_optional = false
     for _, attribute in ipairs(function_object.current_attributes) do
@@ -611,45 +597,40 @@ local function collect_contents(node, function_object)
         is_optional = true
         local contents = function_object.contents
         if contents ~= "" and contents:sub(-1) ~= "\n" then
-          contents = contents .. "\n"
+          contents = string.format("%s\n", contents)
         end
         local open_guard, close_guard
         if function_object.language == "c" then
-          open_guard = "#ifdef _USED_" .. function_object.name .. "_FUNCTION\n"
+          open_guard = string.format("#ifdef _USED_%s_FUNCTION\n", function_object.name)
           close_guard = "#endif\n"
         else
-          open_guard = ".ifdef _USED_" .. function_object.name .. "_FUNCTION\n"
+          open_guard = string.format(".ifdef _USED_%s_FUNCTION\n", function_object.name)
           close_guard = ".endif\n"
-          contents = ".globl " .. function_object.name .. "\n" .. contents
+          contents = string.format(".globl %s\n%s", function_object.name, contents)
         end
-        function_object.contents = open_guard .. function_includes .. contents .. close_guard
+        function_object.contents = string.format("%s%s%s%s", open_guard, function_includes, contents, close_guard)
         break
       end
     end
     if not is_optional then
       if function_object.language ~= "c" then
         function_object.contents =
-          ".globl " .. function_object.name .. "\n" .. function_object.contents
+          string.format(".globl %s\n%s", function_object.name, function_object.contents)
       end
-      function_object.contents = function_includes .. function_object.contents
+      function_object.contents = string.format("%s%s", function_includes, function_object.contents)
     end
     local include_lines
     if function_object.language == "c" then
       include_lines = ""
       for _, include in ipairs(c_includes) do
-        include_lines = include_lines .. format_include_line(include, "c")
+        include_lines = string.format("%s%s", include_lines, format_include_line(include, "c"))
       end
-      include_lines = include_lines ..
-        "#include \"" .. out_path("defs.h") .. "\"\n" ..
-        "#include \"" .. out_path("translations.h") .. "\"\n" ..
-        "#include \"" .. out_path("prototypes.h") .. "\"\n"
+      include_lines = string.format('%s#include "%s"\n#include "%s"\n#include "%s"\n', include_lines, out_path("defs.h"), out_path("translations.h"), out_path("prototypes.h"))
     else
-      include_lines = ".include \"" .. out_path("defs.asm") .. "\"\n" ..
-        ".include \"" .. out_path("translations.asm") .. "\"\n" ..
-        ".include \"" .. out_path("prototypes.asm") .. "\"\n"
+      include_lines = string.format('.include "%s"\n.include "%s"\n.include "%s"\n', out_path("defs.asm"), out_path("translations.asm"), out_path("prototypes.asm"))
     end
     function_object.include_lines = include_lines
-    print("sdcc::contents: received " .. function_object.contents)
+    print(string.format("sdcc::contents: received %s", function_object.contents))
   end
 
   for _, child in ipairs(node.children) do
@@ -659,25 +640,22 @@ end
 
 local function add_source_destination(source_object, path, mode, label)
   if not path then
-    error("sdcc::source " .. label .. " requires a path")
+    error(string.format("sdcc::source %s requires a path", label))
   end
   local resolved = prefixed_path(path)
   if source_object.contents_include == path or
      source_object.contents_include == resolved then
-    error("sdcc::source destination `" .. resolved ..
-      "` cannot be the same as contents .INCLUDE")
+    error(string.format("sdcc::source destination `%s` cannot be the same as contents .INCLUDE", resolved))
   end
   if source_object.filename and source_object.filename ~= resolved then
-    error("sdcc::source destination `" .. resolved ..
-      "` conflicts with `" .. source_object.filename .. "`")
+    error(string.format("sdcc::source destination `%s%s", resolved, string.format("` conflicts with `%s`", source_object.filename)))
   end
   if source_object.output_mode and source_object.output_mode ~= mode then
-    error("sdcc::source destination `" .. resolved ..
-      "` cannot be used by both append-to and output-to")
+    error(string.format("sdcc::source destination `%s` cannot be used by both append-to and output-to", resolved))
   end
   source_object.filename = resolved
   source_object.output_mode = mode
-  print("sdcc::source " .. label .. ": " .. resolved)
+  print(string.format("sdcc::source %s: %s", label, resolved))
 end
 
 local function collect_source_metadata(node, source_object)
@@ -691,13 +669,13 @@ local function collect_source_metadata(node, source_object)
     elseif node.name == "include-dirs" or node.name == "library-dirs" then
       local list = node.args[1]
       if not list or list.type ~= "list" then
-        error(node.name .. " requires a list")
+        error(string.format("%s requires a list", node.name))
       end
       local values = {}
       for _, argument in ipairs(list.children) do
         local value = argument.children[1]
         if not value or not value.value then
-          error(node.name .. " entries must be values")
+          error(string.format("%s entries must be values", node.name))
         end
         table.insert(values, value.value)
       end
@@ -706,8 +684,7 @@ local function collect_source_metadata(node, source_object)
       else
         source_object.library_dirs = values
       end
-      print("sdcc::source " .. node.name .. ": [" ..
-        table.concat(values, ", ") .. "]")
+      print(string.format("sdcc::source %s: [%s]", node.name, table.concat(values, ", ")))
     elseif node.name == "includes" then
       local list = node.args[1]
       if not list or list.type ~= "list" then
@@ -722,8 +699,7 @@ local function collect_source_metadata(node, source_object)
         table.insert(values, value.value)
       end
       source_object.includes = values
-      print("sdcc::source includes: [" ..
-        table.concat(source_object.includes, ", ") .. "]")
+      print(string.format("sdcc::source includes: [%s]", table.concat(source_object.includes, ", ")))
     elseif node.name == "delimiters" then
       local list = node.args[1]
       if not list or list.type ~= "list" then
@@ -738,8 +714,7 @@ local function collect_source_metadata(node, source_object)
         table.insert(values, value.value)
       end
       source_object.delimiters = values
-      print("sdcc::delimiters: received [" ..
-        table.concat(source_object.delimiters, ", ") .. "]")
+      print(string.format("sdcc::delimiters: received [%s]", table.concat(source_object.delimiters, ", ")))
     end
   elseif node.type == "blob_property" then
     local contents
@@ -755,7 +730,7 @@ local function collect_source_metadata(node, source_object)
     source_object.contents = contents
     source_object.has_contents = true
     finalize_contents(source_object)
-    print("sdcc::source contents: received " .. source_object.contents)
+    print(string.format("sdcc::source contents: received %s", source_object.contents))
   end
 
   for _, child in ipairs(node.children) do
@@ -785,27 +760,26 @@ local function write_translations_header()
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
-    error("could not create parent directories for `" .. path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
   end
   local output, open_error = io.open(path, "wb")
   if not output then
-    error("could not open `" .. path .. "` for writing: " .. open_error)
+    error(string.format("could not open `%s` for writing: %s", path, open_error))
   end
   local content = "#pragma once\n"
   if #translations > 0 then
-    content = content .. table.concat(translations, "\n") .. "\n"
+    content = string.format("%s%s\n", content, table.concat(translations, "\n"))
   end
   local written, write_error = output:write(content)
   if not written then
     output:close()
-    error("could not write to `" .. path .. "`: " .. write_error)
+    error(string.format("could not write to `%s`: %s", path, write_error))
   end
   local closed, close_error = output:close()
   if not closed then
-    error("could not finish writing `" .. path .. "`: " .. close_error)
+    error(string.format("could not finish writing `%s`: %s", path, close_error))
   end
-  print("sdcc::translations: " .. path)
+  print(string.format("sdcc::translations: %s", path))
 end
 
 local function write_translations_assembly()
@@ -813,29 +787,27 @@ local function write_translations_assembly()
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
-    error("could not create parent directories for `" .. path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
   end
   local output, open_error = io.open(path, "wb")
   if not output then
-    error("could not open `" .. path .. "` for writing: " .. open_error)
+    error(string.format("could not open `%s` for writing: %s", path, open_error))
   end
-  local content = ".ifndef _TRANSLATIONS_ASM_INCLUDED\n" ..
-    ".define _TRANSLATIONS_ASM_INCLUDED /1/\n"
+  local content = ".ifndef _TRANSLATIONS_ASM_INCLUDED\n.define _TRANSLATIONS_ASM_INCLUDED /1/\n"
   if #translations_asm > 0 then
-    content = content .. table.concat(translations_asm, "\n") .. "\n"
+    content = string.format("%s%s\n", content, table.concat(translations_asm, "\n"))
   end
-  content = content .. ".endif\n"
+  content = string.format("%s.endif\n", content)
   local written, write_error = output:write(content)
   if not written then
     output:close()
-    error("could not write to `" .. path .. "`: " .. write_error)
+    error(string.format("could not write to `%s`: %s", path, write_error))
   end
   local closed, close_error = output:close()
   if not closed then
-    error("could not finish writing `" .. path .. "`: " .. close_error)
+    error(string.format("could not finish writing `%s`: %s", path, close_error))
   end
-  print("sdcc::translations: " .. path)
+  print(string.format("sdcc::translations: %s", path))
 end
 
 local function normalize_eol(content)
@@ -863,8 +835,7 @@ local function write_source_file(source_object)
   local directories_created, directory_error =
     treecc.create_parent_directories(source_object.filename)
   if not directories_created then
-    error("could not create parent directories for `" ..
-      source_object.filename .. "`: " .. directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", source_object.filename, directory_error))
   end
   local signatures = {}
   for _, function_object in ipairs(functions) do
@@ -875,12 +846,12 @@ local function write_source_file(source_object)
   local content = ""
   for _, include in ipairs(source_object.includes) do
     if include:match("^<.*>$") or include:match('^".*"$') then
-      content = content .. "#include " .. include .. "\n"
+      content = string.format("%s#include %s\n", content, include)
     else
-      content = content .. "#include \"" .. include .. "\"\n"
+      content = string.format('%s#include "%s"\n', content, include)
     end
   end
-  content = content .. "#include \"" .. out_path("translations.h") .. "\"\n"
+  content = string.format('%s#include "%s"\n', content, out_path("translations.h"))
   local seen_function_includes = {}
   for _, function_object in ipairs(functions) do
     for _, include in ipairs(function_object.includes or {}) do
@@ -888,36 +859,33 @@ local function write_source_file(source_object)
         seen_function_includes[include] = true
         local base = include:match("([^/\\]+)$") or include
         if base ~= "core.h" then
-          content = content .. format_include_line(include, "c")
+          content = string.format("%s%s", content, format_include_line(include, "c"))
         end
       end
     end
   end
   if #signatures > 0 then
-    content = content .. table.concat(signatures, "\n") .. "\n"
+    content = string.format("%s%s\n", content, table.concat(signatures, "\n"))
   end
-  content = content .. source_object.contents
+  content = string.format("%s%s", content, source_object.contents)
   content = normalize_eol(content)
   local mode = source_object.output_mode or "wb"
   local output, open_error = io.open(source_object.filename, mode)
   if not output then
     local action = mode == "ab" and "appending" or "writing"
-    error("could not open `" .. source_object.filename ..
-      "` for " .. action .. ": " .. open_error)
+    error(string.format("could not open `%s%s", source_object.filename, string.format("` for %s: %s", action, open_error)))
   end
   local written, write_error = output:write(content)
   if not written then
     output:close()
-    error("could not write to `" .. source_object.filename ..
-      "`: " .. write_error)
+    error(string.format("could not write to `%s%s", source_object.filename, string.format("`: %s", write_error)))
   end
   local closed, close_error = output:close()
   if not closed then
-    error("could not finish writing `" .. source_object.filename ..
-      "`: " .. close_error)
+    error(string.format("could not finish writing `%s%s", source_object.filename, string.format("`: %s", close_error)))
   end
   local action = mode == "ab" and "appended" or "created"
-  print("sdcc::source file: " .. action .. " " .. source_object.filename)
+  print(string.format("sdcc::source file: %s %s", action, source_object.filename))
 end
 
 local function source_basename(filename)
@@ -928,29 +896,27 @@ end
 
 local function compile_source(source_object)
   local base = source_basename(source_object.filename)
-  local rel_path = out_path(base .. ".rel")
+  local rel_path = out_path(string.format("%s.rel", base))
   local directories_created, directory_error =
     treecc.create_parent_directories(rel_path)
   if not directories_created then
-    error("could not create parent directories for `" .. rel_path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", rel_path, directory_error))
   end
 
-  local command = shell_quote(sdcc_executable) .. " -c"
+  local command = string.format("%s -c", shell_quote(sdcc_executable))
   if sdcc_target then
-    command = command .. " -m" .. sdcc_target
+    command = string.format("%s -m%s", command, sdcc_target)
   end
   for _, option in ipairs(compile_options) do
-    command = command .. " " .. shell_quote(option)
+    command = string.format("%s %s", command, shell_quote(option))
   end
   for _, include_dir in ipairs(source_object.include_dirs) do
-    command = command .. " -I" .. shell_quote(include_dir)
+    command = string.format("%s -I%s", command, shell_quote(include_dir))
   end
-  command = command .. " -o " .. shell_quote(rel_path) ..
-    " " .. shell_quote(source_object.filename)
+  command = string.format("%s -o %s %s", command, shell_quote(rel_path), shell_quote(source_object.filename))
 
   print_command(command)
-  local handle = io.popen(command .. " 2>&1", "r")
+  local handle = io.popen(string.format("%s 2>&1", command), "r")
   if not handle then
     error("could not execute SDCC compiler")
   end
@@ -958,10 +924,10 @@ local function compile_source(source_object)
   local ok, reason, status = handle:close()
   if ok ~= true then
     local exit_code = status or reason or "unknown"
-    error("sdcc module failed (exit " .. tostring(exit_code) .. "):\n" .. output)
+    error(string.format("sdcc module failed (exit %s):\n%s", tostring(exit_code), output))
   end
-  print("sdcc::source compiled: " .. rel_path)
-  return out_path(base .. ".lst")
+  print(string.format("sdcc::source compiled: %s", rel_path))
+  return out_path(string.format("%s.lst", base))
 end
 
 local function write_defs_files()
@@ -975,49 +941,48 @@ local function write_defs_files()
     local directories_created, directory_error =
       treecc.create_parent_directories(path)
     if not directories_created then
-      error("could not create parent directories for `" .. path .. "`: " ..
-        directory_error)
+      error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
     end
     local output, open_error = io.open(path, "wb")
     if not output then
-      error("could not open `" .. path .. "` for writing: " .. open_error)
+      error(string.format("could not open `%s` for writing: %s", path, open_error))
     end
     if header ~= "" then
       local written, write_error = output:write(header)
       if not written then
         output:close()
-        error("could not write to `" .. path .. "`: " .. write_error)
+        error(string.format("could not write to `%s`: %s", path, write_error))
       end
     end
     for _, symbol in ipairs(symbols) do
-      local written, write_error = output:write(format_line(symbol) .. "\n")
+      local written, write_error = output:write(string.format("%s\n", format_line(symbol)))
       if not written then
         output:close()
-        error("could not write to `" .. path .. "`: " .. write_error)
+        error(string.format("could not write to `%s`: %s", path, write_error))
       end
     end
     if footer ~= "" then
       local written, write_error = output:write(footer)
       if not written then
         output:close()
-        error("could not write to `" .. path .. "`: " .. write_error)
+        error(string.format("could not write to `%s`: %s", path, write_error))
       end
     end
     local closed, close_error = output:close()
     if not closed then
-      error("could not finish writing `" .. path .. "`: " .. close_error)
+      error(string.format("could not finish writing `%s`: %s", path, close_error))
     end
-    print("sdcc::defs: " .. path .. " [" .. table.concat(symbols, ", ") .. "]")
+    print(string.format("sdcc::defs: %s [%s]", path, table.concat(symbols, ", ")))
   end
 
   write_defs_file(out_path("defs.h"), "c", "#pragma once\n", "", function(symbol)
-    return "#define " .. symbol .. " 1"
+    return string.format("#define %s 1", symbol)
   end)
   write_defs_file(out_path("defs.asm"), "asm",
     ".ifndef _DEFS_ASM_INCLUDED\n.define _DEFS_ASM_INCLUDED /1/\n",
     ".endif\n",
     function(symbol)
-      return ".define " .. symbol .. " /1/"
+      return string.format(".define %s /1/", symbol)
     end)
 end
 
@@ -1031,7 +996,7 @@ local function function_signatures_text(language)
   if #lines == 0 then
     return ""
   end
-  return table.concat(lines, "\n") .. "\n"
+  return string.format("%s\n", table.concat(lines, "\n"))
 end
 
 local function write_prototypes()
@@ -1041,30 +1006,29 @@ local function write_prototypes()
     for _, include in ipairs(function_object.includes or {}) do
       if not seen[include] then
         seen[include] = true
-        content = content .. format_include_line(include, "c")
+        content = string.format("%s%s", content, format_include_line(include, "c"))
       end
     end
   end
-  content = content .. function_signatures_text("c")
+  content = string.format("%s%s", content, function_signatures_text("c"))
   local path = out_path("prototypes.h")
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
-    error("could not create parent directories for `" .. path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
   end
   local output, open_error = io.open(path, "wb")
   if not output then
-    error("could not open `" .. path .. "` for writing: " .. open_error)
+    error(string.format("could not open `%s` for writing: %s", path, open_error))
   end
   local written, write_error = output:write(content)
   if not written then
     output:close()
-    error("could not write to `" .. path .. "`: " .. write_error)
+    error(string.format("could not write to `%s`: %s", path, write_error))
   end
   local closed, close_error = output:close()
   if not closed then
-    error("could not finish writing `" .. path .. "`: " .. close_error)
+    error(string.format("could not finish writing `%s`: %s", path, close_error))
   end
 end
 
@@ -1078,8 +1042,8 @@ local function scan_lst_for_used(lst_path)
 
   local found = {}
   for _, function_object in ipairs(functions) do
-    local symbol = "_USED_" .. function_object.name
-    local macro = "_USED_" .. function_object.name .. "_FUNCTION"
+    local symbol = string.format("_USED_%s", function_object.name)
+    local macro = string.format("_USED_%s_FUNCTION", function_object.name)
     if not used_symbols[macro] and content:find(symbol, 1, true) then
       used_symbols[macro] = true
       used_symbol_languages[macro] = function_object.language
@@ -1113,20 +1077,20 @@ local function assembler_executable()
        target:match("^ez80") or target:match("^gb") then
       name = "sdasz80"
     else
-      name = "sdas" .. target
+      name = string.format("sdas%s", target)
     end
   end
-  return prefix .. name
+  return string.format("%s%s", prefix, name)
 end
 
 local function compile_function_for_scan(function_object)
   local name = function_object.name
   local language = function_object.language or "asm"
   local ext = (language == "c") and ".c" or ".asm"
-  local scan_base = "_scan_" .. name .. ext
+  local scan_base = string.format("_scan_%s%s", name, ext)
   local scan_path = out_path(scan_base)
-  local rel_path = out_path("_scan_" .. name .. ".rel")
-  local lst_path = out_path("_scan_" .. name .. ".lst")
+  local rel_path = out_path(string.format("_scan_%s.rel", name))
+  local lst_path = out_path(string.format("_scan_%s.lst", name))
 
   local directories_created, directory_error =
     treecc.create_parent_directories(scan_path)
@@ -1137,14 +1101,12 @@ local function compile_function_for_scan(function_object)
   local content = ""
   if language == "c" then
     for _, include in ipairs(c_includes) do
-      content = content .. format_include_line(include, "c")
+      content = string.format('%s%s', content, format_include_line(include, "c"))
     end
-    content = content
-      .. '#include "' .. out_path("defs.h") .. '"\n'
-      .. '#include "' .. out_path("translations.h") .. '"\n'
-      .. '#include "' .. out_path("prototypes.h") .. '"\n'
+    content = string.format('%s#include "%s"\n#include "%s"\n#include "%s"\n',
+      content, out_path("defs.h"), out_path("translations.h"), out_path("prototypes.h"))
   end
-  content = content .. (function_object.contents or "")
+  content = string.format("%s%s", content, (function_object.contents or ""))
 
   local output, open_error = io.open(scan_path, "wb")
   if not output then
@@ -1155,53 +1117,30 @@ local function compile_function_for_scan(function_object)
 
   local command
   if language == "c" then
-    command = shell_quote(sdcc_executable) .. " -c"
+    command = string.format("%s -c", shell_quote(sdcc_executable))
     if sdcc_target then
-      command = command .. " -m" .. sdcc_target
+      command = string.format("%s -m%s", command, sdcc_target)
     end
     for _, option in ipairs(compile_options) do
-      command = command .. " " .. shell_quote(option)
+      command = string.format("%s %s", command, shell_quote(option))
     end
     for _, include_dir in ipairs(collect_include_dirs()) do
-      command = command .. " -I" .. shell_quote(include_dir)
+      command = string.format("%s -I%s", command, shell_quote(include_dir))
     end
-    command = command .. " -o " .. shell_quote(rel_path) ..
-      " " .. shell_quote(scan_path)
+    command = string.format("%s -o %s %s", command, shell_quote(rel_path), shell_quote(scan_path))
   else
     local assembler = assembler_executable()
-    command = shell_quote(assembler) .. " -o " .. shell_quote(rel_path) ..
-      " " .. shell_quote(scan_path)
+    command = string.format("%s -o %s %s", shell_quote(assembler), shell_quote(rel_path), shell_quote(scan_path))
   end
 
   print_command(command)
-  local handle = io.popen(command .. " 2>&1", "r")
+  local handle = io.popen(string.format("%s 2>&1", command), "r")
   if not handle then
     return {}
   end
   handle:read("*a")
   local ok = handle:close()
   if ok ~= true then
-    -- retry without msxgl_config for C files? user said add it; if missing, try without
-    if language == "c" then
-      local retry_content = '#include "out/defs.h"\n'
-        .. '#include "translations.h"\n'
-        .. '#include "prototypes.h"\n'
-        .. (function_object.contents or "")
-      local out2 = io.open(scan_path, "wb")
-      if out2 then
-        out2:write(retry_content)
-        out2:close()
-        print_command(command)
-        local h2 = io.popen(command .. " 2>&1", "r")
-        if h2 then
-          h2:read("*a")
-          local ok2 = h2:close()
-          if ok2 == true then
-            return { lst_path }
-          end
-        end
-      end
-    end
     return {}
   end
   return { lst_path }
@@ -1233,15 +1172,15 @@ end
 
 local function run_external(command, description)
   print_command(command)
-  local handle = io.popen(command .. " 2>&1", "r")
+  local handle = io.popen(string.format("%s 2>&1", command), "r")
   if not handle then
-    error("could not execute " .. description)
+    error(string.format("could not execute %s", description))
   end
   local output = handle:read("*a") or ""
   local ok, reason, status = handle:close()
   if ok ~= true then
     local exit_code = status or reason or "unknown"
-    error("sdcc module failed (exit " .. tostring(exit_code) .. "):\n" .. output)
+    error(string.format("sdcc module failed (exit %s):\n%s", tostring(exit_code), output))
   end
 end
 
@@ -1264,18 +1203,17 @@ local function link_source(parameter)
       end
     end
     if not source_object then
-      error("sdcc::link: unknown sdcc::source `" .. parameter .. "`")
+      error(string.format("sdcc::link: unknown sdcc::source `%s`", parameter))
     end
     base = source_basename(source_object.filename)
-    rel_path = out_path(base .. ".rel")
+    rel_path = out_path(string.format("%s.rel", base))
   end
 
-  local ihx_path = out_path(base .. ".ihx")
+  local ihx_path = out_path(string.format("%s.ihx", base))
   local directories_created, directory_error =
     treecc.create_parent_directories(ihx_path)
   if not directories_created then
-    error("could not create parent directories for `" .. ihx_path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", ihx_path, directory_error))
   end
 
   local include_dirs = {}
@@ -1291,15 +1229,15 @@ local function link_source(parameter)
 
   local command = shell_quote(sdcc_executable)
   if sdcc_target then
-    command = command .. " -m" .. sdcc_target
+    command = string.format("%s -m%s", command, sdcc_target)
   end
   for _, option in ipairs(link_options) do
-    command = command .. " " .. shell_quote(option)
+    command = string.format("%s %s", command, shell_quote(option))
   end
   for _, include_dir in ipairs(include_dirs) do
-    command = command .. " -I" .. shell_quote(include_dir)
+    command = string.format("%s -I%s", command, shell_quote(include_dir))
   end
-  command = command .. " -o " .. shell_quote(ihx_path)
+  command = string.format("%s -o %s", command, shell_quote(ihx_path))
 
   local inputs = { rel_path }
   local seen_inputs = { [rel_path] = true }
@@ -1308,42 +1246,38 @@ local function link_source(parameter)
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then
         local function_base = source_basename(path)
-        local function_rel = out_path(function_base .. "_c.rel")
+        local function_rel = out_path(string.format("%s_c.rel", function_base))
         if not seen_inputs[function_rel] then
           seen_inputs[function_rel] = true
           local created, create_error =
             treecc.create_parent_directories(function_rel)
           if not created then
-            error("could not create parent directories for `" .. function_rel ..
-              "`: " .. create_error)
+            error(string.format("could not create parent directories for `%s%s", function_rel, string.format("`: %s", create_error)))
           end
-          local compile_command = shell_quote(sdcc_executable) .. " -c"
+          local compile_command = string.format("%s -c", shell_quote(sdcc_executable))
           if sdcc_target then
-            compile_command = compile_command .. " -m" .. sdcc_target
+            compile_command = string.format("%s -m%s", compile_command, sdcc_target)
           end
           for _, option in ipairs(compile_options) do
-            compile_command = compile_command .. " " .. shell_quote(option)
+            compile_command = string.format("%s %s", compile_command, shell_quote(option))
           end
           for _, include_dir in ipairs(include_dirs) do
-            compile_command = compile_command .. " -I" .. shell_quote(include_dir)
+            compile_command = string.format("%s -I%s", compile_command, shell_quote(include_dir))
           end
-          compile_command = compile_command .. " -o " ..
-            shell_quote(function_rel) .. " " .. shell_quote(path)
+          compile_command = string.format("%s -o %s %s", compile_command, shell_quote(function_rel), shell_quote(path))
           run_external(compile_command,
-            "SDCC compilation of `" .. path .. "`")
+            string.format("SDCC compilation of `%s`", path))
           table.insert(inputs, function_rel)
         end
       elseif path:lower():match("%.asm$") then
         local function_base = source_basename(path)
-        local function_rel = out_path(function_base .. ".rel")
+        local function_rel = out_path(string.format("%s.rel", function_base))
         local created, create_error = treecc.create_parent_directories(function_rel)
         if not created then
-          error("could not create parent directories for `" .. function_rel ..
-            "`: " .. create_error)
+          error(string.format("could not create parent directories for `%s`: %s", function_rel, create_error))
         end
-        run_external(shell_quote(assembler_executable()) .. " -o " ..
-          shell_quote(function_rel) .. " " .. shell_quote(path),
-          "SDCC assembly of `" .. path .. "`")
+        run_external(string.format("%s -o %s %s", shell_quote(assembler_executable()), shell_quote(function_rel), shell_quote(path)),
+          string.format("SDCC assembly of `%s`", path))
         table.insert(inputs, function_rel)
       else
         table.insert(inputs, path)
@@ -1351,11 +1285,11 @@ local function link_source(parameter)
     end
   end
   for _, input in ipairs(inputs) do
-    command = command .. " " .. shell_quote(input)
+    command = string.format("%s %s", command, shell_quote(input))
   end
 
-  run_external(command, "SDCC linking of `" .. rel_path .. "`")
-  print("sdcc::linked: " .. ihx_path)
+  run_external(command, string.format("SDCC linking of `%s`", rel_path))
+  print(string.format("sdcc::linked: %s", ihx_path))
 end
 
 
@@ -1363,8 +1297,7 @@ local function write_function_output(function_object, path, mode)
   local directories_created, directory_error =
     treecc.create_parent_directories(path)
   if not directories_created then
-    error("could not create parent directories for `" .. path .. "`: " ..
-      directory_error)
+    error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
   end
 
   local content = function_object.contents
@@ -1372,26 +1305,26 @@ local function write_function_output(function_object, path, mode)
   if mode == "ab" then
     if not appended_output_files[path] then
       appended_output_files[path] = true
-      content = include_lines .. content
+      content = string.format("%s%s", include_lines, content)
     end
   else
-    content = include_lines .. content
+    content = string.format("%s%s", include_lines, content)
   end
   content = normalize_eol(content)
 
   local output, open_error = io.open(path, mode)
   if not output then
     local action = mode == "ab" and "appending" or "writing"
-    error("could not open `" .. path .. "` for " .. action .. ": " .. open_error)
+    error(string.format("could not open `%s` for %s: %s", path, action, open_error))
   end
   local written, write_error = output:write(content)
   if not written then
     output:close()
-    error("could not write to `" .. path .. "`: " .. write_error)
+    error(string.format("could not write to `%s`: %s", path, write_error))
   end
   local closed, close_error = output:close()
   if not closed then
-    error("could not finish writing `" .. path .. "`: " .. close_error)
+    error(string.format("could not finish writing `%s`: %s", path, close_error))
   end
 end
 
@@ -1428,15 +1361,12 @@ return {
       error(failure, 0)
     end
     table.insert(sources, source_object)
-    print("sdcc::source: " .. context_id)
-    print("sdcc::sources: registered [" ..
-      table.concat((function()
-        local ids = {}
-        for _, source in ipairs(sources) do
-          table.insert(ids, source.id)
-        end
-        return ids
-      end)(), ", ") .. "]")
+    print(string.format("sdcc::source: %s", context_id))
+    local ids = {}
+    for _, source in ipairs(sources) do
+      table.insert(ids, source.id)
+    end
+    print(string.format("sdcc::sources: registered [%s]", table.concat(ids, ", ")))
   end,
 
   ["sdcc::function"] = function(command)
@@ -1513,8 +1443,7 @@ return {
           local existing = io.open(path, "rb")
           if existing then
             existing:close()
-            error("sdcc::function output-to destination `" .. path ..
-              "` already exists (.NOOVERWRITE)")
+            error(string.format("sdcc::function output-to destination `%s` already exists (.NOOVERWRITE)", path))
           end
         end
       end
@@ -1531,12 +1460,12 @@ return {
     end
     table.insert(functions, function_object)
     table.insert(translations,
-      "#define " .. name .. " _USED_" .. name)
+      string.format("#define %s _USED_%s", name, name))
     for _, attribute in ipairs(function_object.current_attributes) do
       if attribute == ".OPTIONAL" then
         has_optional_function = true
         table.insert(translations_asm,
-          ".define " .. name .. " /__USED_" .. name .. "/")
+          string.format(".define %s /__USED_%s/", name, name))
         break
       end
     end
@@ -1549,8 +1478,8 @@ return {
     for _, registered_function in ipairs(functions) do
       table.insert(names, registered_function.name)
     end
-    print("sdcc::function: registered " .. name)
-    print("sdcc::functions: registered [" .. table.concat(names, ", ") .. "]")
+    print(string.format("sdcc::function: registered %s", name))
+    print(string.format("sdcc::functions: registered [%s]", table.concat(names, ", ")))
   end,
 
   ["sdcc::append-to"] = function(command)
@@ -1577,7 +1506,7 @@ return {
       error("sdcc::target requires a target")
     end
     sdcc_target = target
-    print("sdcc::target: " .. target)
+    print(string.format("sdcc::target: %s", target))
   end,
 
   ["sdcc::output-prefix"] = function(command)
@@ -1586,7 +1515,7 @@ return {
       error("sdcc::output-prefix requires a string")
     end
     output_prefix = prefix
-    print("sdcc::output-prefix: " .. output_prefix)
+    print(string.format("sdcc::output-prefix: %s", output_prefix))
   end,
 
 
@@ -1605,7 +1534,7 @@ return {
       values[#values + 1] = value.value
     end
     file_function_includes[key] = values
-    print("sdcc::function-includes: [" .. table.concat(values, ", ") .. "]")
+    print(string.format("sdcc::function-includes: [%s]", table.concat(values, ", ")))
   end,
 
   ["sdcc::c-includes"] = function(command)
@@ -1622,7 +1551,7 @@ return {
       values[#values + 1] = value.value
     end
     c_includes = values
-    print("sdcc::c-includes: [" .. table.concat(c_includes, ", ") .. "]")
+    print(string.format("sdcc::c-includes: [%s]", table.concat(c_includes, ", ")))
   end,
 
   ["sdcc::clean"] = function()
@@ -1642,11 +1571,11 @@ return {
       end
     end
     if not source_object then
-      error("sdcc::compile: unknown sdcc::source `" .. source_id .. "`")
+      error(string.format("sdcc::compile: unknown sdcc::source `%s`", source_id))
     end
     local lst_path = compile_source(source_object)
     write_used_defs(lst_path)
-    print("sdcc::compile: " .. source_id)
+    print(string.format("sdcc::compile: %s", source_id))
   end,
 
   ["sdcc::ihx2rom"] = function()
@@ -1671,7 +1600,7 @@ return {
     for _, value in ipairs(values) do
       table.insert(compile_options, value)
     end
-    print("sdcc::compileopt: [" .. table.concat(values, ", ") .. "]")
+    print(string.format("sdcc::compileopt: [%s]", table.concat(values, ", ")))
   end,
   ["sdcc::compile-opt"] = function(command)
     local values = {}
@@ -1691,7 +1620,7 @@ return {
     for _, value in ipairs(values) do
       table.insert(compile_options, value)
     end
-    print("sdcc::compile-opt: [" .. table.concat(values, ", ") .. "]")
+    print(string.format("sdcc::compile-opt: [%s]", table.concat(values, ", ")))
   end,
 
   ["sdcc::link-opt"] = function(command)
@@ -1710,7 +1639,7 @@ return {
     for _, value in ipairs(values) do
       table.insert(link_options, value)
     end
-    print("sdcc::link-opt: [" .. table.concat(values, ", ") .. "]")
+    print(string.format("sdcc::link-opt: [%s]", table.concat(values, ", ")))
   end,
 
   ["sdcc::link"] = function(command)

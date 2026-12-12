@@ -3,7 +3,7 @@ local function find_rule(context, name)
     if child.type == "function_call" and child.name == name then
       local rule_context = child.args[1]
       if not rule_context or rule_context.type ~= "context" then
-        error("action rule `" .. name .. "` requires a context")
+        error(string.format("action rule `%s` requires a context", name))
       end
       return rule_context
     end
@@ -13,11 +13,11 @@ end
 
 local function execute_rule(context, name, seen)
   if seen[name] then
-    error("recursive action rule inclusion: " .. name)
+    error(string.format("recursive action rule inclusion: %s", name))
   end
   local rule_context = find_rule(context, name)
   if not rule_context then
-    error("unknown action rule `" .. name .. "`")
+    error(string.format("unknown action rule `%s`", name))
   end
   seen[name] = true
   for _, command in ipairs(rule_context.children) do
@@ -31,7 +31,7 @@ local function execute_rule(context, name, seen)
       else
         local ok = treecc.call_handler(command.name, command)
         if not ok then
-          error("action command `" .. command.name .. "` failed")
+          error(string.format("action command `%s` failed", command.name))
         end
       end
     end
@@ -49,7 +49,7 @@ return {
     local variables = _G.treecc_variables or {}
     _G.treecc_variables = variables
     variables[name.value] = tostring(value.value)
-    print("variable: " .. name.value .. " = " .. tostring(value.value))
+    print(string.format("variable: %s = %s", name.value, tostring(value.value)))
   end,
 
   eol = function(command)
@@ -58,7 +58,7 @@ return {
       error("eol requires lf, crlf, or native")
     end
     _G.treecc_eol = value
-    print("eol: " .. value)
+    print(string.format("eol: %s", value))
   end,
 
   actions = function(command)
@@ -70,7 +70,7 @@ return {
     if not rule or rule == "" then
       rule = "default"
     end
-    print("actions: running rule " .. rule)
+    print(string.format("actions: running rule %s", rule))
     execute_rule(context, rule, {})
   end,
 }

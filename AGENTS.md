@@ -167,3 +167,9 @@ input paths and are not prefixed.
 * Use the fake SDCC in `test/fixtures/fake-bin` for tests that should not need
   a real compiler. It creates `.rel`/`.lst` outputs for `-c -o`.
 * Run `ctest --test-dir build --output-on-failure` after changes.
+
+## Lua style
+
+* Prefer `string.format(...)` over `..` string concatenation in Lua code.
+* Alternate quote characters to avoid escaping when practical (for example,
+  use `'Hello, "world".'` instead of `"Hello, \"world\"."`).
