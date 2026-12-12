@@ -103,6 +103,11 @@ input paths and are not prefixed.
 * `attributes` accepts `.OPTIONAL`, `.SIZE`, and `.NOOVERWRITE`.
   `.NOOVERWRITE` makes any `output-to` destination fail if the target file
   already exists.
+* For functions marked with `.SIZE`, TreeCC compiles each marked function as a
+  scan unit and writes `<output-prefix>out/sizes.txt` (or `out/sizes.txt` by
+  default) with lines in the form `<function_name> <bytes>`. Size is computed
+  from emitted `.lst` byte columns (SDCC/SDASZ80 listing format); ASM scan
+  compilation uses `-l` so a listing is produced.
 * `$sdcc::function` and `${sdcc::function}` interpolate to the function name.
 * `signature` text is prepended to every generated `sdcc::source` file.
 * `append-to` appends the function contents to the path (creating parents).
@@ -166,6 +171,9 @@ input paths and are not prefixed.
 
 * Use the fake SDCC in `test/fixtures/fake-bin` for tests that should not need
   a real compiler. It creates `.rel`/`.lst` outputs for `-c -o`.
+* Fake `sdcc`/`sdasz80` scripts must work with restricted `PATH` (ctest may set
+  only the fake-bin dir and `HOME`) and should emit a deterministic default
+  `.lst` with byte lines so `.SIZE` parsing works.
 * Run `ctest --test-dir build --output-on-failure` after changes.
 
 ## Lua style
