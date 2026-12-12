@@ -104,6 +104,32 @@ enum VDP_MODE
 #define R09_LN						0x80
 #endif
 
+#ifndef R25_YJK
+#define R25_YJK						0x08
+#endif
+#ifndef R25_YAE
+#define R25_YAE						0x10
+#endif
+
+// Frequency
+#ifndef VDP_FREQ_60HZ
+#define VDP_FREQ_60HZ				0
+#endif
+#ifndef VDP_FREQ_50HZ
+#define VDP_FREQ_50HZ				R09_NT
+#endif
+
+// YJK mode
+#ifndef VDP_YJK_OFF
+#define VDP_YJK_OFF					0
+#endif
+#ifndef VDP_YJK_ON
+#define VDP_YJK_ON					R25_YJK
+#endif
+#ifndef VDP_YJK_YAE
+#define VDP_YJK_YAE					(R25_YJK|R25_YAE)
+#endif
+
 // Line count
 #ifndef VDP_LINE_192
 #define VDP_LINE_192				0
