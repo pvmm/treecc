@@ -1,4 +1,5 @@
 #!/bin/sh
+export PATH="$PATH:/usr/bin:/bin"
 if [ -n "$FAKE_SDCC_LOG" ]; then
   printf '%s\n' "$*" >> "$FAKE_SDCC_LOG"
 fi
@@ -22,4 +23,17 @@ fi
 dir=$(dirname "$output")
 mkdir -p "$dir"
 : > "$output"
+base="$output"
+case "$base" in
+  *.rel) base="${base%.rel}" ;;
+esac
+if [ -n "$FAKE_SDCC_LST_CONTENT" ]; then
+  printf '%s\n' "$FAKE_SDCC_LST_CONTENT" > "${base}.lst"
+else
+  cat > "${base}.lst" << 'LST'
+                                      1 ; fake
+    00000000 21 01 00         [10]   2 	ld	hl, #0x0001
+    00000003 C9               [10]   3 	ret
+LST
+fi
 exit 0

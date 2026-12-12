@@ -1130,7 +1130,7 @@ local function compile_function_for_scan(function_object)
     command = string.format("%s -o %s %s", command, shell_quote(rel_path), shell_quote(scan_path))
   else
     local assembler = assembler_executable()
-    command = string.format("%s -o %s %s", shell_quote(assembler), shell_quote(rel_path), shell_quote(scan_path))
+    command = string.format("%s -l -o %s %s", shell_quote(assembler), shell_quote(rel_path), shell_quote(scan_path))
   end
 
   print_command(command)
@@ -1144,6 +1144,109 @@ local function compile_function_for_scan(function_object)
     return {}
   end
   return { lst_path }
+end
+
+local function compute_size_from_lst(lst_path)
+  local f = io.open(lst_path, "r")
+  if not f then
+    return nil
+  end
+  local min_addr, max_end
+  for line in f:lines() do
+    local addr, rest = line:match("^%s*(%x%x%x%x%x%x%x%x)%s+(.*)")
+    if addr and rest then
+      local n = 0
+      local p = 1
+      while true do
+        local byte = rest:sub(p, p + 1)
+        if not byte:match("^%x%x$") then
+          break
+        end
+        local sep = rest:sub(p + 2, p + 2)
+        if sep ~= "" and not sep:match("[%s%[]") then
+          break
+        end
+        n = n + 1
+        p = p + 3
+        if sep == "" or sep == "[" then
+          break
+        end
+      end
+      if n > 0 then
+        local a = tonumber(addr, 16)
+        if not min_addr or a < min_addr then
+          min_addr = a
+        end
+        local e = a + n
+        if not max_end or e > max_end then
+          max_end = e
+        end
+      end
+    end
+  end
+  f:close()
+  if min_addr and max_end and max_end >= min_addr then
+    return max_end - min_addr
+  end
+  return nil
+end
+
+local function has_attribute(function_object, attribute)
+  for _, value in ipairs(function_object.current_attributes or {}) do
+    if value == attribute then
+      return true
+    end
+  end
+  return false
+end
+
+local function write_sizes_file()
+  local size_functions = {}
+  for _, function_object in ipairs(functions) do
+    if has_attribute(function_object, ".SIZE") then
+      table.insert(size_functions, function_object)
+    end
+  end
+  if #size_functions == 0 then
+    return
+  end
+
+  local lines = {}
+  for _, function_object in ipairs(size_functions) do
+    local lsts = compile_function_for_scan(function_object)
+    local size = nil
+    for _, lst in ipairs(lsts) do
+      size = compute_size_from_lst(lst)
+      if size then
+        break
+      end
+    end
+    if size == nil then
+      error(string.format("sdcc::function %s: could not determine size", function_object.name))
+    end
+    table.insert(lines, string.format("%s %d", function_object.name, size))
+  end
+
+  local path = out_path("sizes.txt")
+  local directories_created, directory_error =
+    treecc.create_parent_directories(path)
+  if not directories_created then
+    error(string.format("could not create parent directories for `%s`: %s", path, directory_error))
+  end
+  local output, open_error = io.open(path, "wb")
+  if not output then
+    error(string.format("could not open `%s` for writing: %s", path, open_error))
+  end
+  local written, write_error = output:write(string.format("%s\n", table.concat(lines, "\n")))
+  if not written then
+    output:close()
+    error(string.format("could not write to `%s`: %s", path, write_error))
+  end
+  local closed, close_error = output:close()
+  if not closed then
+    error(string.format("could not finish writing `%s`: %s", path, close_error))
+  end
+  print(string.format("sdcc::sizes: %s", path))
 end
 
 local function write_used_defs(lst_path)
@@ -1289,6 +1392,7 @@ local function link_source(parameter)
   end
 
   run_external(command, string.format("SDCC linking of `%s`", rel_path))
+  write_sizes_file()
   print(string.format("sdcc::linked: %s", ihx_path))
 end
 
@@ -1575,6 +1679,7 @@ return {
     end
     local lst_path = compile_source(source_object)
     write_used_defs(lst_path)
+    write_sizes_file()
     print(string.format("sdcc::compile: %s", source_id))
   end,
 

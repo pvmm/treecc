@@ -1,0 +1,52 @@
+// tests .SIZE attribute
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::target z80
+
+sdcc::source main {
+  output-to "main.c"
+  delimiters [ "======" ]
+  contents
+======
+void main(void) {}
+======
+}
+
+sdcc::function sized_c {
+  attributes [ .SIZE ]
+  signature "void sized_c(void);"
+  append-to "functions.c"
+  delimiters [ "======" ]
+  contents
+======
+void sized_c(void) {}
+======
+}
+
+sdcc::function sized_asm {
+  attributes [ .SIZE ]
+  signature "void sized_asm(void);"
+  append-to "functions.asm"
+  delimiters [ "======" ]
+  contents
+======
+sized_asm:
+	ret
+======
+}
+
+sdcc::function unsized {
+  signature "void unsized(void);"
+  append-to "functions.c"
+  delimiters [ "======" ]
+  contents
+======
+void unsized(void) {}
+======
+}
+
+actions {
+  default {
+    sdcc::compile main
+  }
+}

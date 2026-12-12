@@ -1,4 +1,5 @@
 #!/bin/sh
+export PATH="$PATH:/usr/bin:/bin"
 if [ "$1" = "--version" ]; then
   exit 0
 fi
@@ -42,7 +43,11 @@ if [ "$c_mode" = "1" ]; then
   if [ -n "$FAKE_SDCC_LST_CONTENT" ]; then
     printf '%s\n' "$FAKE_SDCC_LST_CONTENT" > "${base}.lst"
   else
-    : > "${base}.lst"
+    cat > "${base}.lst" << 'LST'
+                                      1 ; fake
+    00000000 11 01 00         [10]   2 	ld	de, #0x0001
+    00000003 C9               [10]   3 	ret
+LST
   fi
   exit 0
 fi
