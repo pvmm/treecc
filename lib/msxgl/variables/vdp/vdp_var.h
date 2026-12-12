@@ -52,3 +52,14 @@ extern VDP_Command g_VDP_Command;
 // VDP module data
 extern VDP_Data g_VDP_Data;
 extern bool g_VDPInitilized;
+
+// BIOS VDP register mirror addresses
+#ifndef M_RG0SAV
+#define M_RG0SAV	0xF3DF
+#endif
+#ifndef M_RG08SAV
+#define M_RG08SAV	0xFFE7
+#endif
+#ifndef M_RG25SAV
+#define M_RG25SAV	0xFFFA
+#endif
