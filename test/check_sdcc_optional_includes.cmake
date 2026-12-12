@@ -19,9 +19,9 @@ endif()
 file(READ "${WORKING_DIRECTORY}/out/optional_c.c" c_source)
 file(READ "${WORKING_DIRECTORY}/out/optional_asm.asm" assembly)
 set(expected_c
-  "#include \"out/defs.h\"\n#include \"out/translations.h\"\n#ifdef _USED_optional_c_FUNCTION\nvoid optional_c(void) {\n}\n#endif\n")
+  "#include \"out/defs.h\"\n#include \"out/translations.h\"\n#include \"out/prototypes.h\"\n#ifdef _USED_optional_c_FUNCTION\nvoid optional_c(void) {\n}\n#endif\n")
 set(expected_asm
-  ".include \"out/defs.asm\"\n.include \"out/translations.asm\"\n.ifdef _USED_optional_asm_FUNCTION\n.globl optional_asm\nnop\n.endif\n")
+  ".include \"out/defs.asm\"\n.include \"out/translations.asm\"\n.include \"out/prototypes.asm\"\n.ifdef _USED_optional_asm_FUNCTION\n.globl optional_asm\nnop\n.endif\n")
 if(NOT c_source STREQUAL expected_c)
   message(FATAL_ERROR "Unexpected optional C function: [${c_source}]")
 endif()

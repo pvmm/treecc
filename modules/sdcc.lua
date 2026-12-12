@@ -634,9 +634,11 @@ local function collect_contents(node, function_object)
     end
     local include_lines = function_object.language == "c"
       and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
-           "#include \"" .. out_path("translations.h") .. "\"\n")
+           "#include \"" .. out_path("translations.h") .. "\"\n" ..
+           "#include \"" .. out_path("prototypes.h") .. "\"\n")
       or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
-           ".include \"" .. out_path("translations.asm") .. "\"\n")
+           ".include \"" .. out_path("translations.asm") .. "\"\n" ..
+           ".include \"" .. out_path("prototypes.asm") .. "\"\n")
     function_object.include_lines = include_lines
     print("sdcc::contents: received " .. function_object.contents)
   end
@@ -1288,6 +1290,7 @@ local function link_source(parameter)
   command = command .. " -o " .. shell_quote(ihx_path)
 
   local inputs = { rel_path }
+  write_prototypes()
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then
