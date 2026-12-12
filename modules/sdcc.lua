@@ -1687,6 +1687,10 @@ return {
     if not prefix then
       error("sdcc::output-prefix requires a string")
     end
+    local normalized = prefix:gsub("/+$", "")
+    if normalized == "." then
+      error("sdcc::output-prefix must not be `.` (it would write into the source directory)")
+    end
     output_prefix = prefix
     print(string.format("sdcc::output-prefix: %s", output_prefix))
   end,

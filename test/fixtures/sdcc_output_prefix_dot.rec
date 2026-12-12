@@ -1,0 +1,2 @@
+ruleset { "sdcc-4.2.0": sdcc }
+sdcc::output-prefix "."

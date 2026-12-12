@@ -62,7 +62,8 @@ For example, `sdcc::link-opt [ --no-std-crt0 ]` makes every later
 commands in included `.rec` files). It also controls where generated `out`
 artifacts (`translations.h/.asm`, `defs.h/.asm`, `.rel/.lst/.ihx`) are written.
 Absolute destination paths are not prefixed. `.INCLUDE(...)` content paths are
-input paths and are not prefixed.
+input paths and are not prefixed. The prefix must not be `.` (or equivalent),
+since that would write generated outputs into the source directory.
 
 ### Source scope (`sdcc::source`)
 
