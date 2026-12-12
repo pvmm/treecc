@@ -1,5 +1,4 @@
 #pragma once
-#include "../core.h"
 
 // Handle interruptions disabling
 #if (VDP_ISR_SAFE_MODE == VDP_ISR_SAFE_ALL)
