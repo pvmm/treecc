@@ -634,7 +634,8 @@ local function collect_contents(node, function_object)
     end
     local include_lines = function_object.language == "c"
       and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
-           "#include \"" .. out_path("translations.h") .. "\"\n")
+           "#include \"" .. out_path("translations.h") .. "\"\n" ..
+           "#include \"" .. out_path("prototypes.h") .. "\"\n")
       or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
            ".include \"" .. out_path("translations.asm") .. "\"\n")
     function_object.include_lines = include_lines
@@ -911,7 +912,55 @@ local function source_basename(filename)
   return base:match("^(.*)%.[^.]+$") or base
 end
 
+
+local function function_signatures_text(language)
+  local lines = {}
+  for _, function_object in ipairs(functions) do
+    if function_object.signature and function_object.language == language then
+      table.insert(lines, function_object.signature)
+    end
+  end
+  if #lines == 0 then
+    return ""
+  end
+  return table.concat(lines, "\n") .. "\n"
+end
+
+local function write_prototypes()
+  local content = "#pragma once\n"
+  local seen = {}
+  for _, function_object in ipairs(functions) do
+    for _, include in ipairs(function_object.includes or {}) do
+      if not seen[include] then
+        seen[include] = true
+        content = content .. format_include_line(include, "c")
+      end
+    end
+  end
+  content = content .. function_signatures_text("c")
+  local path = out_path("prototypes.h")
+  local directories_created, directory_error =
+    treecc.create_parent_directories(path)
+  if not directories_created then
+    error("could not create parent directories for `" .. path .. "`: " ..
+      directory_error)
+  end
+  local output, open_error = io.open(path, "wb")
+  if not output then
+    error("could not open `" .. path .. "` for writing: " .. open_error)
+  end
+  local written, write_error = output:write(content)
+  if not written then
+    output:close()
+    error("could not write to `" .. path .. "`: " .. write_error)
+  end
+  local closed, close_error = output:close()
+  if not closed then
+    error("could not finish writing `" .. path .. "`: " .. close_error)
+  end
+end
 local function compile_source(source_object)
+  write_prototypes()
   local base = source_basename(source_object.filename)
   local rel_path = out_path(base .. ".rel")
   local directories_created, directory_error =
@@ -1110,6 +1159,7 @@ local function link_source(parameter)
   command = command .. " -o " .. shell_quote(ihx_path)
 
   local inputs = { rel_path }
+  write_prototypes()
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then

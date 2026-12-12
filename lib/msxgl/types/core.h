@@ -52,3 +52,14 @@ typedef void (*callback)(void);
 #ifndef __NAKED
 #define __NAKED						__naked
 #endif
+
+// Helper macros
+#define MACRO_MERGE(a, b)			a##b
+#define HASH #
+
+#define numberof(tab)				(sizeof(tab) / sizeof(tab[0]))
+
+#define loop(a, b)					for (u8 a = 0; a < (b); ++a)
+#define loopx(a)					for (u8 MACRO_MERGE(i,__LINE__) = 0; MACRO_MERGE(i,__LINE__) < a; ++MACRO_MERGE(i,__LINE__))
+#define loop16(a, b)				for (u16 a = 0; a < (b); ++a)
+#define loopx16(a)					for (u16 MACRO_MERGE(i,__LINE__) = 0; MACRO_MERGE(i,__LINE__) < a; ++MACRO_MERGE(i,__LINE__))
