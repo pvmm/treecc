@@ -170,6 +170,7 @@ input paths and are not prefixed.
 
 ## Lua style
 
-* Prefer `string.format(...)` over `..` string concatenation in Lua code.
+* Prefer `string.format(...)` over `..` string concatenation in Lua code,
+  especially when joining more than two values.
 * Alternate quote characters to avoid escaping when practical (for example,
   use `'Hello, "world".'` instead of `"Hello, \"world\"."`).
