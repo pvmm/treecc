@@ -633,12 +633,12 @@ local function collect_contents(node, function_object)
       function_object.contents = function_includes .. function_object.contents
     end
     local include_lines = function_object.language == "c"
-      and ("#include \"" .. out_path("defs.h") .. "\"\n" ..
+      and ("#include \"../msxgl_config.h\"\n" ..
+           "#include \"" .. out_path("defs.h") .. "\"\n" ..
            "#include \"" .. out_path("translations.h") .. "\"\n" ..
            "#include \"" .. out_path("prototypes.h") .. "\"\n")
       or  (".include \"" .. out_path("defs.asm") .. "\"\n" ..
-           ".include \"" .. out_path("translations.asm") .. "\"\n" ..
-           ".include \"" .. out_path("prototypes.asm") .. "\"\n")
+           ".include \"" .. out_path("translations.asm") .. "\"\n")
     function_object.include_lines = include_lines
     print("sdcc::contents: received " .. function_object.contents)
   end
