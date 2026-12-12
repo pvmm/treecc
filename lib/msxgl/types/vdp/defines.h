@@ -1,5 +1,6 @@
 #pragma once
 #include "../core.h"
+#include "msxgl_config.h"
 
 // VDP command operations
 #define VDP_OP_IMP					0x00
@@ -13,10 +14,80 @@
 #define VDP_OP_TXOR					0x0B
 #define VDP_OP_TNOT					0x0C
 
-// Screen modes (subset)
-#ifndef VDP_MODE_SCREEN7
-#define VDP_MODE_GRAPHIC6			0x13
-#define VDP_MODE_SCREEN7			VDP_MODE_GRAPHIC6
+// VDP display modes
+enum VDP_MODE
+{
+        //.........................................................................
+        // VDP modes
+        VDP_MODE_MSX1        = 0,                               // TMS 9918A video modes
+        VDP_MODE_TEXT1       = VDP_MODE_MSX1,   // 00 001       TEXT    40 characters per line of text, one colour for each characte
+        VDP_MODE_MULTICOLOR,                                    // 00 010       TILES   pseudo-graphic, one character divided into four block
+        VDP_MODE_GRAPHIC1,                                              // 00 000       TILES   32 characters per one line of text, the COLOURed character available
+        VDP_MODE_GRAPHIC2,                                              // 00 100       TILES   256 x 192, the colour is specififed for each 8 dots
+#if (MSX_VERSION >= MSX_2)
+        VDP_MODE_MSX2,                                                  // V9938 video modes
+        VDP_MODE_TEXT2       = VDP_MODE_MSX2,   // 01 001       TEXT    80 characters per line of text, character blinkable selection
+        VDP_MODE_GRAPHIC3,                                              // 01 000       TILES   GRAPHIC 2 which can use sprite mode 2
+        VDP_MODE_GRAPHIC4,                                              // 01 100       BITMAP  256 x 212; 16 colours are available for each dot
+        VDP_MODE_GRAPHIC5,                                              // 10 000       BITMAP  512 x 212; 4 colours are available for each dot
+        VDP_MODE_GRAPHIC6,                                              // 10 100       BITMAP  512 x 212; 16 colours are available for each dot
+        VDP_MODE_GRAPHIC7,                                              // 11 100       BITMAP  256 x 212; 256 colours are available for each dot
+#endif
+        //.........................................................................
+        // BASIC screen modes
+        VDP_MODE_SCREEN0     = VDP_MODE_TEXT1,
+        VDP_MODE_SCREEN0_W40 = VDP_MODE_SCREEN0,
+        VDP_MODE_SCREEN1     = VDP_MODE_GRAPHIC1,
+        VDP_MODE_SCREEN2     = VDP_MODE_GRAPHIC2,
+        VDP_MODE_SCREEN3     = VDP_MODE_MULTICOLOR,
+#if (MSX_VERSION >= MSX_2)
+        VDP_MODE_SCREEN0_W80 = VDP_MODE_TEXT2,
+        VDP_MODE_SCREEN4     = VDP_MODE_GRAPHIC3,
+        VDP_MODE_SCREEN5     = VDP_MODE_GRAPHIC4,
+        VDP_MODE_SCREEN6     = VDP_MODE_GRAPHIC5,
+        VDP_MODE_SCREEN7     = VDP_MODE_GRAPHIC6,
+        VDP_MODE_SCREEN8     = VDP_MODE_GRAPHIC7,
+        VDP_MODE_SCREEN9,
+        VDP_MODE_SCREEN9_40  = VDP_MODE_SCREEN9,
+        VDP_MODE_SCREEN9_80,
+#endif
+#if (MSX_VERSION >= MSX_2P)
+        VDP_MODE_MSX2P,                                                 // V9958 video modes
+        VDP_MODE_SCREEN10    = VDP_MODE_MSX2P,
+        VDP_MODE_SCREEN11,
+        VDP_MODE_SCREEN12,
+#endif
+        //.........................................................................
+        // Undocumented screen modes
+#if (VDP_USE_UNDOCUMENTED)
+        VDP_MODE_UNDOC,                                                 // Undocumented video modes. Only available on TMS 9918A
+        VDP_MODE_UNDOC_0_2   = VDP_MODE_UNDOC,  // 00 101
+        VDP_MODE_UNDOC_1_2,                                             // 00 100
+        VDP_MODE_UNDOC_3_2,                                             // 00 110
+#if (MSX_VERSION >= MSX_2)                                      // GRAPHIC 3 with mirrored bank      Strip | 0 1 2 3 |
+        VDP_MODE_GRAPHIC3_MIRROR_0,                             // Bank 0 on all strips                    | 0 0 0 0 |
+        VDP_MODE_GRAPHIC3_MIRROR_01,                    // Bank 0 and 1 alternated                 | 0 1 0 1 |
+        VDP_MODE_GRAPHIC3_MIRROR_02,                    // Bank 0 twice then bank 2 twice          | 0 0 2 2 |
+        VDP_MODE_GRAPHIC3_MIRROR = VDP_MODE_GRAPHIC3_MIRROR_0,
+#endif
+#endif
+        //.........................................................................
+        VDP_MODE_MAX,
+};
+
+
+// Register bits (subset)
+#ifndef R01_IE0
+#define R01_IE0						0x20
+#endif
+#ifndef R08_SPD
+#define R08_SPD						0x02
+#endif
+#ifndef R09_IL
+#define R09_IL						0x08
+#endif
+#ifndef R09_LN
+#define R09_LN						0x80
 #endif
 
 // Line count

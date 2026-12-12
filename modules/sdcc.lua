@@ -960,7 +960,7 @@ local function write_prototypes()
   end
 end
 local function compile_source(source_object)
-  write_prototypes()
+  --write_prototypes()
   local base = source_basename(source_object.filename)
   local rel_path = out_path(base .. ".rel")
   local directories_created, directory_error =
@@ -1159,7 +1159,7 @@ local function link_source(parameter)
   command = command .. " -o " .. shell_quote(ihx_path)
 
   local inputs = { rel_path }
-  write_prototypes()
+  --write_prototypes()
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
       if path:lower():match("%.c$") then
