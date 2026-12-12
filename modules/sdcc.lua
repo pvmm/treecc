@@ -1087,10 +1087,10 @@ local function compile_function_for_scan(function_object)
   local name = function_object.name
   local language = function_object.language or "asm"
   local ext = (language == "c") and ".c" or ".asm"
-  local scan_base = string.format("_scan_%s%s", name, ext)
+  local scan_base = string.format("scans/_scan_%s%s", name, ext)
   local scan_path = out_path(scan_base)
-  local rel_path = out_path(string.format("_scan_%s.rel", name))
-  local lst_path = out_path(string.format("_scan_%s.lst", name))
+  local rel_path = out_path(string.format("scans/_scan_%s.rel", name))
+  local lst_path = out_path(string.format("scans/_scan_%s.lst", name))
 
   local directories_created, directory_error =
     treecc.create_parent_directories(scan_path)
