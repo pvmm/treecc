@@ -2239,6 +2239,7 @@ sdcc::function VDP_DisableSprite {
 }
 
 sdcc::function VDP_DisableSpritesFrom {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_DisableSpritesFrom(u8 index);"
   append-to "./msxgl/functions.c"
@@ -2367,6 +2368,7 @@ sdcc::function VDP_GetLayoutTable {
 }
 
 sdcc::function VDP_GetMode {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 VDP_GetMode(void);"
   append-to "./msxgl/functions.c"
@@ -2700,6 +2702,7 @@ sdcc::function VDP_SetColor2 {
 }
 
 sdcc::function VDP_SetColorTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetColorTable(VADDR addr);"
   append-to "./msxgl/functions.c"
@@ -2777,6 +2780,7 @@ sdcc::function VDP_SetInterlace {
 }
 
 sdcc::function VDP_SetLayoutTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetLayoutTable(VADDR addr);"
   append-to "./msxgl/functions.c"
@@ -2805,6 +2809,7 @@ sdcc::function VDP_SetMSX1Palette {
 }
 
 sdcc::function VDP_SetMode {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetMode(const u8 mode);"
   append-to "./msxgl/functions.c"
@@ -2920,6 +2925,7 @@ sdcc::function VDP_SetPaletteEntry {
 }
 
 sdcc::function VDP_SetPatternTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetPatternTable(VADDR addr);"
   append-to "./msxgl/functions.c"

@@ -3,6 +3,17 @@
 #include <stdint.h>
 #include "../../types/vdp/command.h"
 
+#ifndef __VDP_DATA_TYPE__
+#define __VDP_DATA_TYPE__
+typedef struct VDP_Data
+{
+	uint8_t Mode;
+	uint8_t BPC    : 4;
+	uint8_t Width  : 1;
+	uint8_t Height : 1;
+} VDP_Data;
+#endif
+
 // Structure to store a sprite attribute.
 typedef struct VDP_Sprite
 {
@@ -24,3 +35,7 @@ extern u8 g_VDP_REGSAV[28];
 
 // VDP command buffer structure
 extern VDP_Command g_VDP_Command;
+
+// VDP module data
+extern VDP_Data g_VDP_Data;
+extern bool g_VDPInitilized;
