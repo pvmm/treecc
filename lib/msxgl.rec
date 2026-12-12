@@ -1334,6 +1334,7 @@ sdcc::function DrawChar_8B {
 }
 
 sdcc::function DrawChar_Layout {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_Layout(u8 chr);"
   append-to "./msxgl/functions.c"
@@ -1370,6 +1371,7 @@ sdcc::function DrawChar_VRAM512 {
 }
 
 sdcc::function Print_Backspace {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Backspace(u8 num);"
   append-to "./msxgl/functions.c"
@@ -1377,6 +1379,7 @@ sdcc::function Print_Backspace {
 }
 
 sdcc::function Print_Clear {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Clear(void);"
   append-to "./msxgl/functions.c"
@@ -1664,6 +1667,7 @@ sdcc::function Print_SetCharSize {
 }
 
 sdcc::function Print_SetColor {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetColor(u8 text, u8 bg);"
   append-to "./msxgl/functions.c"
@@ -1671,6 +1675,7 @@ sdcc::function Print_SetColor {
 }
 
 sdcc::function Print_SetColorShade {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetColorShade(const u8* shade);"
   append-to "./msxgl/functions.c"
@@ -1765,6 +1770,7 @@ sdcc::function Print_SetShadow {
 }
 
 sdcc::function Print_SetSpriteFont {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetSpriteFont(const u8* font, u8 patIdx, u8 sprtIdx);"
   append-to "./msxgl/functions.c"
@@ -1786,6 +1792,7 @@ sdcc::function Print_SetTabSize {
 }
 
 sdcc::function Print_SetTextFont {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetTextFont(const u8* font, u8 offset);"
   append-to "./msxgl/functions.c"
@@ -2155,6 +2162,7 @@ sdcc::function Sys_StopClickSound {
 
 // vdp.h
 sdcc::function VDP_CleanBlinkScreen {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_CleanBlinkScreen(void);"
   append-to "./msxgl/functions.c"
@@ -2303,6 +2311,7 @@ sdcc::function VDP_FastFillVRAM_16K {
 }
 
 sdcc::function VDP_FillLayout_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_FillLayout_GM2(u8 value, u8 dx, u8 dy, u8 nx, u8 ny);"
   append-to "./msxgl/functions.c"
@@ -2310,6 +2319,7 @@ sdcc::function VDP_FillLayout_GM2 {
 }
 
 sdcc::function VDP_FillScreen_GM1 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_FillScreen_GM1(u8 value);"
   append-to "./msxgl/functions.c"
@@ -2317,6 +2327,7 @@ sdcc::function VDP_FillScreen_GM1 {
 }
 
 sdcc::function VDP_FillScreen_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_FillScreen_GM2(u8 value);"
   append-to "./msxgl/functions.c"
@@ -2339,6 +2350,7 @@ sdcc::function VDP_FillVRAM_16K {
 }
 
 sdcc::function VDP_GetColorTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "VADDR VDP_GetColorTable(void);"
   append-to "./msxgl/functions.c"
@@ -2361,6 +2373,7 @@ sdcc::function VDP_GetFrequency {
 }
 
 sdcc::function VDP_GetLayoutTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "VADDR VDP_GetLayoutTable(void);"
   append-to "./msxgl/functions.c"
@@ -2376,6 +2389,7 @@ sdcc::function VDP_GetMode {
 }
 
 sdcc::function VDP_GetPatternTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "VADDR VDP_GetPatternTable(void);"
   append-to "./msxgl/functions.c"
@@ -2398,6 +2412,7 @@ sdcc::function VDP_GetSpriteAttributeTable {
 }
 
 sdcc::function VDP_GetSpriteColorTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "VADDR VDP_GetSpriteColorTable(void);"
   append-to "./msxgl/functions.c"
@@ -2405,6 +2420,7 @@ sdcc::function VDP_GetSpriteColorTable {
 }
 
 sdcc::function VDP_GetSpritePatternTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "VADDR VDP_GetSpritePatternTable(void);"
   append-to "./msxgl/functions.c"
@@ -2455,6 +2471,7 @@ sdcc::function VDP_IsPatternMode {
 }
 
 sdcc::function VDP_LoadBankColor_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_LoadBankColor_GM2(const u8* src, u8 count, u8 bank, u8 offset);"
   append-to "./msxgl/functions.c"
@@ -2462,6 +2479,7 @@ sdcc::function VDP_LoadBankColor_GM2 {
 }
 
 sdcc::function VDP_LoadBankPattern_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_LoadBankPattern_GM2(const u8* src, u8 count, u8 bank, u8 offset);"
   append-to "./msxgl/functions.c"
@@ -2469,6 +2487,7 @@ sdcc::function VDP_LoadBankPattern_GM2 {
 }
 
 sdcc::function VDP_LoadColor_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_LoadColor_GM2(const u8* src, u8 count, u8 offset);"
   append-to "./msxgl/functions.c"
@@ -2476,6 +2495,7 @@ sdcc::function VDP_LoadColor_GM2 {
 }
 
 sdcc::function VDP_LoadPattern_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_LoadPattern_GM2(const u8* src, u8 count, u8 offset);"
   append-to "./msxgl/functions.c"
@@ -2483,6 +2503,7 @@ sdcc::function VDP_LoadPattern_GM2 {
 }
 
 sdcc::function VDP_LoadSpritePattern {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_LoadSpritePattern(const u8* addr, u8 index, u8 count);"
   append-to "./msxgl/functions.c"
@@ -2505,6 +2526,7 @@ sdcc::function VDP_Peek_16K {
 }
 
 sdcc::function VDP_Peek_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 VDP_Peek_GM2(u8 x, u8 y);"
   append-to "./msxgl/functions.c"
@@ -2528,6 +2550,7 @@ sdcc::function VDP_Poke_16K {
 }
 
 sdcc::function VDP_Poke_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_Poke_GM2(u8 x, u8 y, u8 value);"
   append-to "./msxgl/functions.c"
@@ -2618,6 +2641,7 @@ sdcc::function VDP_SetBackdropColor {
 }
 
 sdcc::function VDP_SetBlinkChunk {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkChunk(u8 x, u8 y);"
   append-to "./msxgl/functions.c"
@@ -2625,6 +2649,7 @@ sdcc::function VDP_SetBlinkChunk {
 }
 
 sdcc::function VDP_SetBlinkChunkMask {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkChunkMask(u8 x, u8 y, u8 mask);"
   append-to "./msxgl/functions.c"
@@ -2632,6 +2657,7 @@ sdcc::function VDP_SetBlinkChunkMask {
 }
 
 sdcc::function VDP_SetBlinkChunkX {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkChunkX(u8 x, u8 y, u8 num);"
   append-to "./msxgl/functions.c"
@@ -2653,6 +2679,7 @@ sdcc::function VDP_SetBlinkColor2 {
 }
 
 sdcc::function VDP_SetBlinkLine {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkLine(u8 y);"
   append-to "./msxgl/functions.c"
@@ -2660,6 +2687,7 @@ sdcc::function VDP_SetBlinkLine {
 }
 
 sdcc::function VDP_SetBlinkScreen {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkScreen(void);"
   append-to "./msxgl/functions.c"
@@ -2667,6 +2695,7 @@ sdcc::function VDP_SetBlinkScreen {
 }
 
 sdcc::function VDP_SetBlinkTile {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetBlinkTile(u8 x, u8 y);"
   append-to "./msxgl/functions.c"
@@ -2710,6 +2739,7 @@ sdcc::function VDP_SetColorTable {
 }
 
 sdcc::function VDP_SetColorTableEx {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetColorTableEx(VADDR addr, u8 r3, u8 r10);"
   append-to "./msxgl/functions.c"
@@ -2788,6 +2818,7 @@ sdcc::function VDP_SetLayoutTable {
 }
 
 sdcc::function VDP_SetLayoutTableEx {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetLayoutTableEx(VADDR addr, u8 r2);"
   append-to "./msxgl/functions.c"
@@ -2825,6 +2856,7 @@ sdcc::function VDP_SetModeFlag {
 }
 
 sdcc::function VDP_SetModeGraphic1 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic1(void);"
   append-to "./msxgl/functions.c"
@@ -2832,6 +2864,7 @@ sdcc::function VDP_SetModeGraphic1 {
 }
 
 sdcc::function VDP_SetModeGraphic2 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic2(void);"
   append-to "./msxgl/functions.c"
@@ -2839,6 +2872,7 @@ sdcc::function VDP_SetModeGraphic2 {
 }
 
 sdcc::function VDP_SetModeGraphic3 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic3(void);"
   append-to "./msxgl/functions.c"
@@ -2846,6 +2880,7 @@ sdcc::function VDP_SetModeGraphic3 {
 }
 
 sdcc::function VDP_SetModeGraphic4 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic4(void);"
   append-to "./msxgl/functions.c"
@@ -2853,6 +2888,7 @@ sdcc::function VDP_SetModeGraphic4 {
 }
 
 sdcc::function VDP_SetModeGraphic5 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic5(void);"
   append-to "./msxgl/functions.c"
@@ -2860,6 +2896,7 @@ sdcc::function VDP_SetModeGraphic5 {
 }
 
 sdcc::function VDP_SetModeGraphic6 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic6(void);"
   append-to "./msxgl/functions.c"
@@ -2867,6 +2904,7 @@ sdcc::function VDP_SetModeGraphic6 {
 }
 
 sdcc::function VDP_SetModeGraphic7 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeGraphic7(void);"
   append-to "./msxgl/functions.c"
@@ -2874,6 +2912,7 @@ sdcc::function VDP_SetModeGraphic7 {
 }
 
 sdcc::function VDP_SetModeMultiColor {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeMultiColor(void);"
   append-to "./msxgl/functions.c"
@@ -2881,6 +2920,7 @@ sdcc::function VDP_SetModeMultiColor {
 }
 
 sdcc::function VDP_SetModeText1 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeText1(void);"
   append-to "./msxgl/functions.c"
@@ -2888,6 +2928,7 @@ sdcc::function VDP_SetModeText1 {
 }
 
 sdcc::function VDP_SetModeText2 {
+  includes [ "types/vdp/modes.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetModeText2(void);"
   append-to "./msxgl/functions.c"
@@ -2933,6 +2974,7 @@ sdcc::function VDP_SetPatternTable {
 }
 
 sdcc::function VDP_SetPatternTableEx {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetPatternTableEx(VADDR addr, u8 r4);"
   append-to "./msxgl/functions.c"
@@ -3004,6 +3046,7 @@ sdcc::function VDP_SetSpriteFlag {
 }
 
 sdcc::function VDP_SetSpriteMultiColor {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetSpriteMultiColor(u8 index, const u8* ram);"
   append-to "./msxgl/functions.c"
@@ -3019,6 +3062,7 @@ sdcc::function VDP_SetSpritePattern {
 }
 
 sdcc::function VDP_SetSpritePatternTable {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetSpritePatternTable(VADDR addr);"
   append-to "./msxgl/functions.c"
@@ -3026,6 +3070,7 @@ sdcc::function VDP_SetSpritePatternTable {
 }
 
 sdcc::function VDP_SetSpritePatternTableEx {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetSpritePatternTableEx(VADDR addr, u8 r6);"
   append-to "./msxgl/functions.c"
@@ -3072,6 +3117,7 @@ sdcc::function VDP_SetSpriteTables {
 }
 
 sdcc::function VDP_SetSpriteUniColor {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_SetSpriteUniColor(u8 index, u8 color);"
   append-to "./msxgl/functions.c"
@@ -3100,6 +3146,7 @@ sdcc::function VDP_SetYJK {
 }
 
 sdcc::function VDP_WriteLayout_GM2 {
+  includes [ "variables/vdp/vdp_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void VDP_WriteLayout_GM2(const u8* src, u8 dx, u8 dy, u8 nx, u8 ny);"
   append-to "./msxgl/functions.c"

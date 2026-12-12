@@ -23,6 +23,19 @@ typedef struct VDP_Sprite
     uint8_t Color;		// Color index (Sprite Mode 1 only)
 } VDP_Sprite;
 
+// VDP table addresses
+extern u16 g_ScreenLayoutLow;
+extern u16 g_ScreenColorLow;
+extern u16 g_ScreenPatternLow;
+extern u16 g_SpritePatternLow;
+extern u16 g_SpriteColorLow;
+
+extern u8 g_ScreenLayoutHigh;
+extern u8 g_ScreenColorHigh;
+extern u8 g_ScreenPatternHigh;
+extern u8 g_SpritePatternHigh;
+extern u8 g_SpriteColorHigh;
+
 // VDP sprite attribute table address
 extern u16 g_SpriteAttributeLow;
 extern u8  g_SpriteAttributeHigh;
