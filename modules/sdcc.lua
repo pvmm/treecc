@@ -956,7 +956,23 @@ local function compile_source(source_object)
   for _, option in ipairs(compile_options) do
     command = string.format("%s %s", command, shell_quote(option))
   end
+  local include_dirs = {}
+  local seen = {}
+  for _, src in ipairs(sources) do
+    for _, include_dir in ipairs(src.include_dirs) do
+      if not seen[include_dir] then
+        seen[include_dir] = true
+        table.insert(include_dirs, include_dir)
+      end
+    end
+  end
   for _, include_dir in ipairs(source_object.include_dirs) do
+    if not seen[include_dir] then
+      seen[include_dir] = true
+      table.insert(include_dirs, include_dir)
+    end
+  end
+  for _, include_dir in ipairs(include_dirs) do
     command = string.format("%s -I%s", command, shell_quote(include_dir))
   end
   command = string.format("%s -o %s %s", command, shell_quote(rel_path), shell_quote(source_object.filename))
@@ -1565,6 +1581,13 @@ return {
         if default_path then
           source_object.contents, source_object.contents_include = read_contents_file(default_path)
           source_object.has_contents = true
+          if source_object.filename and not source_object.filename:lower():match("%.[^./\\]+$") then
+            local ext = default_path:match("(%.[^./\\]+)$")
+            if ext then
+              source_object.filename = source_object.filename .. ext
+              print(string.format("sdcc::source output-to: inferred %s", source_object.filename))
+            end
+          end
           finalize_contents(source_object)
           print(string.format("sdcc::source contents: defaulted to %s", source_object.contents_include))
         else
