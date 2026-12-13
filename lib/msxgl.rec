@@ -1236,6 +1236,7 @@ sdcc::function Mem_Set_16b {
 
 // msx-music.h
 sdcc::function MSXMusic_CheckExternal {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "bool MSXMusic_CheckExternal(u8 slotId);"
   append-to "msxgl.c"
@@ -1243,6 +1244,7 @@ sdcc::function MSXMusic_CheckExternal {
 }
 
 sdcc::function MSXMusic_CheckInternal {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "bool MSXMusic_CheckInternal(u8 slotId);"
   append-to "msxgl.c"
@@ -1250,6 +1252,7 @@ sdcc::function MSXMusic_CheckInternal {
 }
 
 sdcc::function MSXMusic_Detect {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_Detect(void);"
   append-to "msxgl.c"
@@ -1257,6 +1260,7 @@ sdcc::function MSXMusic_Detect {
 }
 
 sdcc::function MSXMusic_GetChannelCount {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_GetChannelCount(void);"
   append-to "msxgl.c"
@@ -1264,6 +1268,7 @@ sdcc::function MSXMusic_GetChannelCount {
 }
 
 sdcc::function MSXMusic_GetChannelType {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_GetChannelType(u8 chan);"
   append-to "msxgl.c"
@@ -1271,6 +1276,7 @@ sdcc::function MSXMusic_GetChannelType {
 }
 
 sdcc::function MSXMusic_GetChannelVolume {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_GetChannelVolume(u8 chan);"
   append-to "msxgl.c"
@@ -1278,6 +1284,7 @@ sdcc::function MSXMusic_GetChannelVolume {
 }
 
 sdcc::function MSXMusic_GetRegister {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_GetRegister(u8 reg);"
   append-to "msxgl.c"
@@ -1285,6 +1292,7 @@ sdcc::function MSXMusic_GetRegister {
 }
 
 sdcc::function MSXMusic_GetSlotId {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 MSXMusic_GetSlotId(void);"
   append-to "msxgl.c"
@@ -1292,6 +1300,7 @@ sdcc::function MSXMusic_GetSlotId {
 }
 
 sdcc::function MSXMusic_Initialize {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "bool MSXMusic_Initialize(void);"
   append-to "msxgl.c"
@@ -1299,6 +1308,7 @@ sdcc::function MSXMusic_Initialize {
 }
 
 sdcc::function MSXMusic_Mute {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void MSXMusic_Mute(void);"
   append-to "msxgl.c"
@@ -1306,6 +1316,7 @@ sdcc::function MSXMusic_Mute {
 }
 
 sdcc::function MSXMusic_Resume {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void MSXMusic_Resume(void);"
   append-to "msxgl.c"
@@ -1313,6 +1324,7 @@ sdcc::function MSXMusic_Resume {
 }
 
 sdcc::function MSXMusic_SetRegister {
+  includes [ "variables/msx-music/msxmusic_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void MSXMusic_SetRegister(u8 reg, u8 value);"
   append-to "msxgl.c"
@@ -3299,6 +3311,12 @@ Print_Data* g_PrintData;
 #else
 Print_Data g_PrintData;
 #endif
+
+u8 g_MSXMusic_RegBackup[16];
+u8 g_MSXMusic_ChanKey[9];
+u8 g_MSXMusic_ChanTrig[9];
+u8 g_MSXMusic_ChanRhythm = 0;
+u8 g_MSXMusic_ChanRhyTrig = 0;
 ======
   append-to "msxgl.c"
 }

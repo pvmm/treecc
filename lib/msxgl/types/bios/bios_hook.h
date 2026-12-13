@@ -10,6 +10,13 @@
 #define H_TIMI 0xFD9F
 #endif
 
+inline void BIOS_SetHookInterSlotCallback(u16 hook, u8 slot, callback cb)
+{
+	*((u8*)hook) = 0xF7; // RST #30
+	*((u8*)++hook) = slot; // Slot ID
+	*((callback*)++hook) = cb; // Callback address
+}
+
 inline void BIOS_ClearHook(u16 hook)
 {
 	*((u8*)hook)   = 0xC9; // RET
