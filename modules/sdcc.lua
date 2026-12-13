@@ -858,6 +858,7 @@ local function write_source_file(source_object)
   if not directories_created then
     error(string.format("could not create parent directories for `%s`: %s", source_object.filename, directory_error))
   end
+  local is_asm = (source_object.language == "asm") or source_object.filename:lower():match("%.asm$") ~= nil
   local signatures = {}
   for _, function_object in ipairs(functions) do
     if function_object.signature then
@@ -866,27 +867,25 @@ local function write_source_file(source_object)
   end
   local content = ""
   for _, include in ipairs(source_object.includes) do
-    if include:match("^<.*>$") or include:match('^".*"$') then
-      content = string.format("%s#include %s\n", content, include)
-    else
-      content = string.format('%s#include "%s"\n', content, include)
-    end
+    content = string.format("%s%s", content, format_include_line(include, is_asm and "asm" or "c"))
   end
-  content = string.format('%s#include "%s"\n', content, out_path("translations.h"))
-  local seen_function_includes = {}
-  for _, function_object in ipairs(functions) do
-    for _, include in ipairs(function_object.includes or {}) do
-      if not seen_function_includes[include] then
-        seen_function_includes[include] = true
-        local base = include:match("([^/\\]+)$") or include
-        if base ~= "core.h" then
-          content = string.format("%s%s", content, format_include_line(include, "c"))
+  if not is_asm then
+    content = string.format("%s%s", content, format_include_line(out_path("translations.h"), "c"))
+    local seen_function_includes = {}
+    for _, function_object in ipairs(functions) do
+      for _, include in ipairs(function_object.includes or {}) do
+        if not seen_function_includes[include] then
+          seen_function_includes[include] = true
+          local base = include:match("([^/\\]+)$") or include
+          if base ~= "core.h" then
+            content = string.format("%s%s", content, format_include_line(include, "c"))
+          end
         end
       end
     end
-  end
-  if #signatures > 0 then
-    content = string.format("%s%s\n", content, table.concat(signatures, "\n"))
+    if #signatures > 0 then
+      content = string.format("%s%s\n", content, table.concat(signatures, "\n"))
+    end
   end
   content = string.format("%s%s", content, source_object.contents)
   content = normalize_eol(content)
@@ -947,6 +946,35 @@ local function compile_source(source_object)
     treecc.create_parent_directories(rel_path)
   if not directories_created then
     error(string.format("could not create parent directories for `%s`: %s", rel_path, directory_error))
+  end
+
+  if source_object.filename:lower():match("%.asm$") then
+    local prefix = sdcc_executable:match("^(.*[/\\])") or ""
+    local aname = "sdasz80"
+    if sdcc_target then
+      local target = sdcc_target:lower()
+      if target:match("^z80") or target:match("^z180") or
+         target:match("^ez80") or target:match("^gb") then
+        aname = "sdasz80"
+      else
+        aname = string.format("sdas%s", target)
+      end
+    end
+    local assembler = string.format("%s%s", prefix, aname)
+    local command = string.format("%s -o %s %s", shell_quote(assembler), shell_quote(rel_path), shell_quote(source_object.filename))
+    print_command(command)
+    local handle = io.popen(string.format("%s 2>&1", command), "r")
+    if not handle then
+      error("could not execute assembler")
+    end
+    local output = handle:read("*a") or ""
+    local ok, reason, status = handle:close()
+    if ok ~= true then
+      local exit_code = status or reason or "unknown"
+      error(string.format("sdcc module failed (exit %s):\n%s", tostring(exit_code), output))
+    end
+    print(string.format("sdcc::source assembled: %s", rel_path))
+    return out_path(string.format("%s.lst", base))
   end
 
   local command = string.format("%s -c", shell_quote(sdcc_executable))
@@ -1349,7 +1377,7 @@ local function run_external(command, description)
   end
 end
 
-local function link_source(parameter)
+local function link_source(parameter, output_name)
   if not parameter or parameter == "" then
     error("sdcc::link requires a source id, `all`, or .rel file")
   end
@@ -1359,7 +1387,7 @@ local function link_source(parameter)
   local inputs = {}
   local seen_inputs = {}
   if parameter == "all" then
-    base = "all"
+    base = output_name or "all"
     for _, source_object in ipairs(sources) do
       if not source_object.filename then
         error(string.format("sdcc::link: source `%s` has no output file", source_object.id))
@@ -1434,9 +1462,17 @@ local function link_source(parameter)
   end
   command = string.format("%s -o %s", command, shell_quote(ihx_path))
   write_prototypes()
+  local source_filenames = {}
+  for _, source_object in ipairs(sources) do
+    if source_object.filename then
+      source_filenames[source_object.filename] = true
+    end
+  end
   for _, function_object in ipairs(functions) do
     for _, path in ipairs(function_object.append_to) do
-      if path:lower():match("%.c$") then
+      if source_filenames[path] then
+        -- compiled as a registered source
+      elseif path:lower():match("%.c$") then
         local function_base = source_basename(path)
         local function_rel = out_path(string.format("%s_c.rel", function_base))
         if not seen_inputs[function_rel] then
@@ -1923,7 +1959,8 @@ return {
 
   ["sdcc::link"] = function(command)
     local parameter = command.args[1] and command.args[1].value
-    link_source(parameter)
+    local output_name = command.args[2] and command.args[2].value
+    link_source(parameter, output_name)
   end,
 
   ["sdcc::openmsx"] = function()
