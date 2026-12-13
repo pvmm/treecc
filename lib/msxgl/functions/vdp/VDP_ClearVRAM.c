@@ -8,7 +8,6 @@ void VDP_ClearVRAM();
 
 //-----------------------------------------------------------------------------
 // Clear the VRAM content
-#include "out/translations.h"
 void VDP_ClearVRAM()
 {
 	#if (MSX_VERSION & MSX_1)
