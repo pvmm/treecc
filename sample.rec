@@ -16,7 +16,7 @@ sdcc::function print_from_asm {
 	variable $name "Pedro"
 	debug "Hello, $name!"
 	//constant BLAH=1                                 // define a constant to be used in assembly
-	//sdcc::language assembly                         // optional because file type ends in ".asm")
+	language assembly                                 // optional because file type ends in ".asm")
 	attributes [ .OPTIONAL .SIZE ]                    // if ".OPTIONAL" is set, function usage is verified and may not be included in compilation
 	delimiters [ "---------------" ]
 	signature "void $sdcc::function(char* s);"
