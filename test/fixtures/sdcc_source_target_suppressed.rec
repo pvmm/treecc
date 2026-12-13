@@ -1,0 +1,13 @@
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::source orphan {
+  attributes [ .TARGET ]
+  language c
+  output-to "orphan.c"
+}
+
+actions {
+  default {
+    sdcc::compile orphan
+  }
+}

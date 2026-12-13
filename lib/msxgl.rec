@@ -3351,3 +3351,10 @@ sdcc::function DEBUG_PRINT {
   append-to "msxgl.c"
   contents: .INCLUDE("msxgl/functions/debug/DEBUG_PRINT.c")
 }
+
+sdcc::source msxgl {
+  attributes [ .TARGET ]
+  language c
+  output-to "msxgl.c"
+}
+

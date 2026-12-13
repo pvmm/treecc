@@ -78,12 +78,13 @@ since that would write generated outputs into the source directory.
 * `trim-contents` accepts `left`, `right`, or `both`.
 * `contents-interpolation` defaults to `true`; `false` preserves variable
   references in contents.
-* If `contents` is omitted, TreeCC behaves as if
-  `contents: .INCLUDE("${sdcc::source}.c")` was declared (using the
-  `$sdcc::source` name). If `<name>.c` does not exist, it falls back to
-  `<name>.asm`. It is an error if neither default file exists.
-* If `language c` or `language asm` is specified and `contents` is omitted,
-  only the matching default file (`<name>.c` or `<name>.asm`) is considered.
+* If `contents` is omitted, the source is treated as a target. A target has no
+  source contents of its own; it is built by `append-to` from other sources or
+  `sdcc::function` nodes and exists so actions can compile/link it by ID. A
+  target must declare a destination (`output-to`/`append-to`/`filename`). When a
+  target is compiled or linked, TreeCC warns `target file not used: <path>` if
+  no `sdcc::function` or `sdcc::source` appends to that destination; the
+  `.TARGET` attribute suppresses this warning.
 * Every generated source begins with configured `includes` (if any), then
   `#include "out/translations.h"`, followed by any function signatures and then
   the source contents.

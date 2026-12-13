@@ -108,6 +108,7 @@ local attributes = {
   [".OPTIONAL"] = true,
   [".SIZE"] = true,
   [".NOOVERWRITE"] = true,
+  [".TARGET"] = true,
 }
 local current_function
 
@@ -914,6 +915,31 @@ local function source_basename(filename)
 end
 
 
+local function is_append_target(path)
+  for _, function_object in ipairs(functions) do
+    for _, dest in ipairs(function_object.append_to) do
+      if dest == path then
+        return true
+      end
+    end
+  end
+  for _, source_object in ipairs(sources) do
+    if source_object.output_mode == "ab" and source_object.filename == path then
+      return true
+    end
+  end
+  return false
+end
+
+local function has_source_attribute(source_object, attribute)
+  for _, value in ipairs(source_object.current_attributes or {}) do
+    if value == attribute then
+      return true
+    end
+  end
+  return false
+end
+
 local function compile_source(source_object)
   local base = source_basename(source_object.filename)
   local rel_path = out_path(string.format("%s.rel", base))
@@ -1328,6 +1354,10 @@ local function link_source(parameter)
     if not source_object then
       error(string.format("sdcc::link: unknown sdcc::source `%s`", parameter))
     end
+    if source_object.is_target and not has_source_attribute(source_object, ".TARGET") and
+       not is_append_target(source_object.filename) then
+      io.stderr:write(string.format("warning: target file not used: %s\n", source_object.filename))
+    end
     base = source_basename(source_object.filename)
     rel_path = out_path(string.format("%s.rel", base))
   end
@@ -1470,6 +1500,8 @@ return {
       contents_interpolation = true,
       contents = "",
       has_contents = false,
+      current_attributes = {},
+      is_target = false,
     }
     local saved_variables = copy_variables()
     local succeeded, failure = pcall(function()
@@ -1477,33 +1509,18 @@ return {
       process_context(context, context_id)
       collect_trim_contents(context, source_object)
       collect_contents_interpolation(context, source_object)
+      collect_language(context, source_object)
+      collect_attributes(context, source_object)
       collect_source_metadata(context, source_object)
       if not source_object.has_contents then
-        local name = variables["$sdcc::source"] or context_id
-        if source_object.language_explicit then
-          local ext = source_object.language == "c" and "c" or "asm"
-          local path = string.format("%s.%s", name, ext)
-          source_object.contents, source_object.contents_include = read_contents_file(path)
-        else
-          local c_path = string.format("%s.c", name)
-          local asm_path = string.format("%s.asm", name)
-          local c_file = io.open(resolve_recipe_path(c_path), "r")
-          local asm_file = io.open(resolve_recipe_path(asm_path), "r")
-          if c_file then
-            c_file:close()
-            source_object.contents, source_object.contents_include = read_contents_file(c_path)
-          elseif asm_file then
-            asm_file:close()
-            source_object.contents, source_object.contents_include = read_contents_file(asm_path)
-          else
-            error(string.format("sdcc::source `%s` has no contents and no default `%s` or `%s` file", context_id, c_path, asm_path))
-          end
+        source_object.is_target = true
+        if not source_object.filename then
+          error(string.format("sdcc::source `%s` target requires output-to or append-to", context_id))
         end
-        source_object.has_contents = true
-        finalize_contents(source_object)
-        print(string.format("sdcc::source contents: defaulted to %s", source_object.contents_include))
+        print(string.format("sdcc::source target: %s (%s)", context_id, source_object.filename))
+      else
+        write_source_file(source_object)
       end
-      write_source_file(source_object)
     end)
     restore_variables(saved_variables)
     if not succeeded then
@@ -1749,6 +1766,10 @@ return {
     end
     if not source_object then
       error(string.format("sdcc::compile: unknown sdcc::source `%s`", source_id))
+    end
+    if source_object.is_target and not has_source_attribute(source_object, ".TARGET") and
+       not is_append_target(source_object.filename) then
+      io.stderr:write(string.format("warning: target file not used: %s\n", source_object.filename))
     end
     local lst_path = compile_source(source_object)
     write_used_defs(lst_path)

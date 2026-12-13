@@ -1,0 +1,7 @@
+ruleset { "sdcc-4.2.0": sdcc }
+
+sdcc::source msxgl {
+  attributes [ .TARGET ]
+  language c
+  output-to "msxgl.c"
+}
