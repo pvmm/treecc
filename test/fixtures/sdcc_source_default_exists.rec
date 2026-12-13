@@ -1,0 +1,4 @@
+ruleset { "sdcc-4.2.0": sdcc }
+sdcc::source main {
+  output-to "main.c"
+}

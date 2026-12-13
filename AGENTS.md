@@ -78,13 +78,18 @@ since that would write generated outputs into the source directory.
 * `trim-contents` accepts `left`, `right`, or `both`.
 * `contents-interpolation` defaults to `true`; `false` preserves variable
   references in contents.
-* If `contents` is omitted, the source is treated as a target. A target has no
-  source contents of its own; it is built by `append-to` from other sources or
-  `sdcc::function` nodes and exists so actions can compile/link it by ID. A
-  target must declare a destination (`output-to`/`append-to`/`filename`). When a
-  target is compiled or linked, TreeCC warns `target file not used: <path>` if
-  no `sdcc::function` or `sdcc::source` appends to that destination; the
-  `.TARGET` attribute suppresses this warning.
+* If `contents` is omitted, TreeCC looks for a default source file named
+  `<id>.c` (or `<id>.asm` if `.c` does not exist) relative to the recipe. If
+  `language c` or `language asm` is specified, only that extension is
+  considered. If such a file exists, it is used as the source contents.
+* If `contents` is omitted and no such default file exists, the source is
+  treated as a target. A target has no source contents of its own; it is built
+  by `append-to` from other sources or `sdcc::function` nodes and exists so
+  actions can compile/link it by ID. A target must declare a destination
+  (`output-to`/`append-to`/`filename`). When a target is compiled or linked,
+  TreeCC warns `target file not used: <path>` if no `sdcc::function` or
+  `sdcc::source` appends to that destination; the `.TARGET` attribute suppresses
+  this warning.
 * Every generated source begins with configured `includes` (if any), then
   `#include "out/translations.h"`, followed by any function signatures and then
   the source contents.
@@ -150,14 +155,15 @@ since that would write generated outputs into the source directory.
 * `sdcc::compile <source-id>` finds the `sdcc::source` with that ID and calls
   `sdcc -m<target>` with its output file, producing `out/<basename>.rel` and
   updating `out/defs.h` and `out/defs.asm` from the `.lst`.
-* `sdcc::link <source-id-or-.rel>` invokes `sdcc -m<target>` with the source's
-  `out/<basename>.rel` (or the given `.rel` path) plus the inputs from every
-  `append-to` path declared by `sdcc::function` nodes: `.c` files are compiled
-  separately to `out/<basename>_c.rel`, and `.asm` files are first assembled to
-  `out/<basename>.rel` with the matching SDCC assembler (`sdasz80` for Z80
-  targets). Only `.rel` files are passed to the linker, so SDCC cannot
+* `sdcc::link <source-id-or-.rel|all>` invokes `sdcc -m<target>` with the
+  source's `out/<basename>.rel` (or the given `.rel` path) plus the inputs from
+  every `append-to` path declared by `sdcc::function` nodes: `.c` files are
+  compiled separately to `out/<basename>_c.rel`, and `.asm` files are first
+  assembled to `out/<basename>.rel` with the matching SDCC assembler (`sdasz80`
+  for Z80 targets). Only `.rel` files are passed to the linker, so SDCC cannot
   overwrite the main object while compiling function sources. It writes
-  `out/<basename>.ihx`. Source include directories are passed with `-I`.
+  `out/<basename>.ihx` (or `out/all.ihx` for `all`). `all` links every
+  registered source's `.rel`. Source include directories are passed with `-I`.
 * Compilation, assembly, and linking commands are echoed to stderr before they
   run, to make build debugging easier.
 * `sdcc::clean`, `sdcc::ihx2rom`, `sdcc::openmsx`, and `sdcc::optional` are
