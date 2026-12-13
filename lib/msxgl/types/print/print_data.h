@@ -1,6 +1,8 @@
 #ifndef PRINT_PRINT_DATA_DECL
 #define PRINT_PRINT_DATA_DECL
 #include "msxgl_config.h"
+#include "../vdp/unit.h"
+#include "print_drawchar.h"
 
 // Print module configuration structure
 typedef struct Print_Data

@@ -2,7 +2,7 @@
 // Include this file after the SDCC ruleset has been loaded.
 
 sdcc::c-includes [ "msxgl_config.h" ]
-sdcc::function-includes [ "types/core.h", "types/vdp/vaddr.h", "types/vdp/defines.h", "types/color/color.h" ]
+sdcc::function-includes [ "types/core.h", "types/vdp/vaddr.h", "types/vdp/defines.h", "types/vdp/unit.h", "types/color/color.h", "types/bios/bios_hook.h", "variables/bios/bios_var.h", "types/input/keyboard.h", "types/print/print_drawchar.h", "types/print/print_data.h" ]
 
 // bios.h
 sdcc::function BIOS_ApplyBorder {
@@ -910,6 +910,20 @@ sdcc::function Input_Detect {
   contents: .INCLUDE("msxgl/functions/input/Input_Detect.c")
 }
 
+sdcc::function Keyboard_IsKeyPressed {
+  attributes [ .OPTIONAL ]
+  signature "bool Keyboard_IsKeyPressed(u8 key);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/input/Keyboard_IsKeyPressed.c")
+}
+
+sdcc::function Keyboard_Read {
+  attributes [ .OPTIONAL ]
+  signature "u8 Keyboard_Read(u8 row) __NAKED __FASTCALL __PRESERVES(b, c, d, e, h, iyl, iyh);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/input/Keyboard_Read.c")
+}
+
 // math.h
 sdcc::function Math_Abs {
   attributes [ .OPTIONAL ]
@@ -1307,6 +1321,7 @@ sdcc::function MSXMusic_SetRegister {
 
 // print.h
 sdcc::function CopyNo8HeightFontData {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void CopyNo8HeightFontData(const u8* src, u16 dst, u8 height);"
   append-to "msxgl.c"
@@ -1314,6 +1329,7 @@ sdcc::function CopyNo8HeightFontData {
 }
 
 sdcc::function DrawChar_2B {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_2B(u8 chr);"
   append-to "msxgl.c"
@@ -1321,6 +1337,7 @@ sdcc::function DrawChar_2B {
 }
 
 sdcc::function DrawChar_4B {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_4B(u8 chr);"
   append-to "msxgl.c"
@@ -1328,6 +1345,7 @@ sdcc::function DrawChar_4B {
 }
 
 sdcc::function DrawChar_8B {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_8B(u8 chr);"
   append-to "msxgl.c"
@@ -1335,7 +1353,7 @@ sdcc::function DrawChar_8B {
 }
 
 sdcc::function DrawChar_Layout {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_Layout(u8 chr);"
   append-to "msxgl.c"
@@ -1343,6 +1361,7 @@ sdcc::function DrawChar_Layout {
 }
 
 sdcc::function DrawChar_Sprite {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_Sprite(u8 chr);"
   append-to "msxgl.c"
@@ -1350,7 +1369,7 @@ sdcc::function DrawChar_Sprite {
 }
 
 sdcc::function DrawChar_Trans {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_Trans(u8 chr);"
   append-to "msxgl.c"
@@ -1358,6 +1377,7 @@ sdcc::function DrawChar_Trans {
 }
 
 sdcc::function DrawChar_VRAM256 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_VRAM256(u8 chr);"
   append-to "msxgl.c"
@@ -1365,6 +1385,7 @@ sdcc::function DrawChar_VRAM256 {
 }
 
 sdcc::function DrawChar_VRAM512 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void DrawChar_VRAM512(u8 chr);"
   append-to "msxgl.c"
@@ -1372,7 +1393,7 @@ sdcc::function DrawChar_VRAM512 {
 }
 
 sdcc::function Print_Backspace {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Backspace(u8 num);"
   append-to "msxgl.c"
@@ -1380,7 +1401,7 @@ sdcc::function Print_Backspace {
 }
 
 sdcc::function Print_Clear {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Clear(void);"
   append-to "msxgl.c"
@@ -1388,6 +1409,7 @@ sdcc::function Print_Clear {
 }
 
 sdcc::function Print_DrawBin8 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawBin8(u8 value);"
   append-to "msxgl.c"
@@ -1395,7 +1417,7 @@ sdcc::function Print_DrawBin8 {
 }
 
 sdcc::function Print_DrawBin8At {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawBin8At(UX x, UY y, u8 val);"
   append-to "msxgl.c"
@@ -1403,7 +1425,7 @@ sdcc::function Print_DrawBin8At {
 }
 
 sdcc::function Print_DrawBox {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawBox(UX x, UY y, u8 width, u8 height);"
   append-to "msxgl.c"
@@ -1411,6 +1433,7 @@ sdcc::function Print_DrawBox {
 }
 
 sdcc::function Print_DrawChar {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawChar(u8 chr);"
   append-to "msxgl.c"
@@ -1418,7 +1441,7 @@ sdcc::function Print_DrawChar {
 }
 
 sdcc::function Print_DrawCharAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawCharAt(UX x, UY y, c8 chr);"
   append-to "msxgl.c"
@@ -1426,6 +1449,7 @@ sdcc::function Print_DrawCharAt {
 }
 
 sdcc::function Print_DrawCharX {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawCharX(c8 chr, u8 num);"
   append-to "msxgl.c"
@@ -1433,7 +1457,7 @@ sdcc::function Print_DrawCharX {
 }
 
 sdcc::function Print_DrawCharXAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawCharXAt(UX x, UY y, c8 chr, u8 len);"
   append-to "msxgl.c"
@@ -1441,7 +1465,7 @@ sdcc::function Print_DrawCharXAt {
 }
 
 sdcc::function Print_DrawCharYAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawCharYAt(UX x, UY y, c8 chr, u8 len);"
   append-to "msxgl.c"
@@ -1449,6 +1473,7 @@ sdcc::function Print_DrawCharYAt {
 }
 
 sdcc::function Print_DrawFormat {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawFormat(const c8* format, ...);"
   append-to "msxgl.c"
@@ -1456,6 +1481,7 @@ sdcc::function Print_DrawFormat {
 }
 
 sdcc::function Print_DrawHex16 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawHex16(u16 value);"
   append-to "msxgl.c"
@@ -1463,7 +1489,7 @@ sdcc::function Print_DrawHex16 {
 }
 
 sdcc::function Print_DrawHex16At {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawHex16At(UX x, UY y, u16 val);"
   append-to "msxgl.c"
@@ -1471,6 +1497,7 @@ sdcc::function Print_DrawHex16At {
 }
 
 sdcc::function Print_DrawHex32 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawHex32(u32 value);"
   append-to "msxgl.c"
@@ -1478,6 +1505,7 @@ sdcc::function Print_DrawHex32 {
 }
 
 sdcc::function Print_DrawHex8 {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawHex8(u8 value);"
   append-to "msxgl.c"
@@ -1485,7 +1513,7 @@ sdcc::function Print_DrawHex8 {
 }
 
 sdcc::function Print_DrawHex8At {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawHex8At(UX x, UY y, u8 val);"
   append-to "msxgl.c"
@@ -1493,6 +1521,7 @@ sdcc::function Print_DrawHex8At {
 }
 
 sdcc::function Print_DrawInt {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawInt(i32 value);"
   append-to "msxgl.c"
@@ -1500,7 +1529,7 @@ sdcc::function Print_DrawInt {
 }
 
 sdcc::function Print_DrawIntAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawIntAt(UX x, UY y, i16 val);"
   append-to "msxgl.c"
@@ -1508,7 +1537,7 @@ sdcc::function Print_DrawIntAt {
 }
 
 sdcc::function Print_DrawLineH {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawLineH(UX x, UY y, u8 len);"
   append-to "msxgl.c"
@@ -1516,7 +1545,7 @@ sdcc::function Print_DrawLineH {
 }
 
 sdcc::function Print_DrawLineV {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawLineV(UX x, UY y, u8 len);"
   append-to "msxgl.c"
@@ -1524,6 +1553,7 @@ sdcc::function Print_DrawLineV {
 }
 
 sdcc::function Print_DrawText {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawText(const c8* string);"
   append-to "msxgl.c"
@@ -1531,6 +1561,7 @@ sdcc::function Print_DrawText {
 }
 
 sdcc::function Print_DrawTextAlign {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextAlign(const c8* str, u8 align);"
   append-to "msxgl.c"
@@ -1538,7 +1569,7 @@ sdcc::function Print_DrawTextAlign {
 }
 
 sdcc::function Print_DrawTextAlignAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextAlignAt(UX x, UY y, const c8* str, u8 align);"
   append-to "msxgl.c"
@@ -1546,7 +1577,7 @@ sdcc::function Print_DrawTextAlignAt {
 }
 
 sdcc::function Print_DrawTextAt {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextAt(UX x, UY y, const c8* str);"
   append-to "msxgl.c"
@@ -1554,7 +1585,7 @@ sdcc::function Print_DrawTextAt {
 }
 
 sdcc::function Print_DrawTextAtV {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextAtV(UX x, UY y, const c8* str);"
   append-to "msxgl.c"
@@ -1562,6 +1593,7 @@ sdcc::function Print_DrawTextAtV {
 }
 
 sdcc::function Print_DrawTextOutline {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextOutline(const c8* string, u8 color);"
   append-to "msxgl.c"
@@ -1569,6 +1601,7 @@ sdcc::function Print_DrawTextOutline {
 }
 
 sdcc::function Print_DrawTextShadow {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_DrawTextShadow(const c8* string, i8 offsetX, i8 offsetY, u8 color);"
   append-to "msxgl.c"
@@ -1576,6 +1609,7 @@ sdcc::function Print_DrawTextShadow {
 }
 
 sdcc::function Print_EnableOutline {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_EnableOutline(bool enable);"
   append-to "msxgl.c"
@@ -1583,6 +1617,7 @@ sdcc::function Print_EnableOutline {
 }
 
 sdcc::function Print_EnableShadow {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_EnableShadow(bool enable);"
   append-to "msxgl.c"
@@ -1590,7 +1625,7 @@ sdcc::function Print_EnableShadow {
 }
 
 sdcc::function Print_GetFontInfo {
-  includes [ "types/print/print_drawchar.h", "types/print/print_data.h" ]
+  includes [ "types/print/print_drawchar.h", "types/print/print_data.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "const Print_Data* Print_GetFontInfo(void);"
   append-to "msxgl.c"
@@ -1598,6 +1633,7 @@ sdcc::function Print_GetFontInfo {
 }
 
 sdcc::function Print_GetPatternOffset {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_GetPatternOffset(void);"
   append-to "msxgl.c"
@@ -1605,6 +1641,7 @@ sdcc::function Print_GetPatternOffset {
 }
 
 sdcc::function Print_GetSpriteID {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_GetSpriteID(void);"
   append-to "msxgl.c"
@@ -1612,6 +1649,7 @@ sdcc::function Print_GetSpriteID {
 }
 
 sdcc::function Print_GetSpritePattern {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_GetSpritePattern(void);"
   append-to "msxgl.c"
@@ -1619,6 +1657,7 @@ sdcc::function Print_GetSpritePattern {
 }
 
 sdcc::function Print_InitColorBuffer {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_InitColorBuffer(u8 t, u8 b);"
   append-to "msxgl.c"
@@ -1626,6 +1665,7 @@ sdcc::function Print_InitColorBuffer {
 }
 
 sdcc::function Print_Initialize {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "bool Print_Initialize(void);"
   append-to "msxgl.c"
@@ -1633,6 +1673,7 @@ sdcc::function Print_Initialize {
 }
 
 sdcc::function Print_MergeColor {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_MergeColor(u8 color);"
   append-to "msxgl.c"
@@ -1640,6 +1681,7 @@ sdcc::function Print_MergeColor {
 }
 
 sdcc::function Print_Return {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Return(void);"
   append-to "msxgl.c"
@@ -1647,6 +1689,7 @@ sdcc::function Print_Return {
 }
 
 sdcc::function Print_SelectTextFont {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SelectTextFont(const u8* font, u8 offset);"
   append-to "msxgl.c"
@@ -1654,6 +1697,7 @@ sdcc::function Print_SelectTextFont {
 }
 
 sdcc::function Print_SetBitmapFont {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetBitmapFont(const u8* font);"
   append-to "msxgl.c"
@@ -1661,6 +1705,7 @@ sdcc::function Print_SetBitmapFont {
 }
 
 sdcc::function Print_SetCharSize {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetCharSize(u8 x, u8 y);"
   append-to "msxgl.c"
@@ -1668,7 +1713,7 @@ sdcc::function Print_SetCharSize {
 }
 
 sdcc::function Print_SetColor {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetColor(u8 text, u8 bg);"
   append-to "msxgl.c"
@@ -1676,7 +1721,7 @@ sdcc::function Print_SetColor {
 }
 
 sdcc::function Print_SetColorShade {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetColorShade(const u8* shade);"
   append-to "msxgl.c"
@@ -1684,6 +1729,7 @@ sdcc::function Print_SetColorShade {
 }
 
 sdcc::function Print_SetDirection {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetDirection(u8 dir);"
   append-to "msxgl.c"
@@ -1691,6 +1737,7 @@ sdcc::function Print_SetDirection {
 }
 
 sdcc::function Print_SetDrawStyle {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetDrawStyle(u8 style);"
   append-to "msxgl.c"
@@ -1698,6 +1745,7 @@ sdcc::function Print_SetDrawStyle {
 }
 
 sdcc::function Print_SetFont {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetFont(const u8* font);"
   append-to "msxgl.c"
@@ -1705,6 +1753,7 @@ sdcc::function Print_SetFont {
 }
 
 sdcc::function Print_SetFontData {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetFontData(Print_Data* data);"
   append-to "msxgl.c"
@@ -1712,6 +1761,7 @@ sdcc::function Print_SetFontData {
 }
 
 sdcc::function Print_SetFontEx {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetFontEx(u8 patternX, u8 patternY, u8 sizeX, u8 sizeY, u8 firstChr, u8 lastChr, const u8* patterns);"
   append-to "msxgl.c"
@@ -1719,6 +1769,7 @@ sdcc::function Print_SetFontEx {
 }
 
 sdcc::function Print_SetMode {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetMode(u8 mode);"
   append-to "msxgl.c"
@@ -1726,6 +1777,7 @@ sdcc::function Print_SetMode {
 }
 
 sdcc::function Print_SetOutline {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetOutline(bool enable, u8 color);"
   append-to "msxgl.c"
@@ -1733,6 +1785,7 @@ sdcc::function Print_SetOutline {
 }
 
 sdcc::function Print_SetPatternOffset {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetPatternOffset(u8 offset);"
   append-to "msxgl.c"
@@ -1740,7 +1793,7 @@ sdcc::function Print_SetPatternOffset {
 }
 
 sdcc::function Print_SetPosition {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetPosition(UX x, UY y);"
   append-to "msxgl.c"
@@ -1748,7 +1801,7 @@ sdcc::function Print_SetPosition {
 }
 
 sdcc::function Print_SetPositionX {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetPositionX(UX x);"
   append-to "msxgl.c"
@@ -1756,7 +1809,7 @@ sdcc::function Print_SetPositionX {
 }
 
 sdcc::function Print_SetPositionY {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetPositionY(UY y);"
   append-to "msxgl.c"
@@ -1764,6 +1817,7 @@ sdcc::function Print_SetPositionY {
 }
 
 sdcc::function Print_SetShadow {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetShadow(bool enable, i8 offsetX, i8 offsetY, u8 color);"
   append-to "msxgl.c"
@@ -1771,7 +1825,7 @@ sdcc::function Print_SetShadow {
 }
 
 sdcc::function Print_SetSpriteFont {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetSpriteFont(const u8* font, u8 patIdx, u8 sprtIdx);"
   append-to "msxgl.c"
@@ -1779,6 +1833,7 @@ sdcc::function Print_SetSpriteFont {
 }
 
 sdcc::function Print_SetSpriteID {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetSpriteID(u8 id);"
   append-to "msxgl.c"
@@ -1786,6 +1841,7 @@ sdcc::function Print_SetSpriteID {
 }
 
 sdcc::function Print_SetTabSize {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetTabSize(u8 size);"
   append-to "msxgl.c"
@@ -1793,7 +1849,7 @@ sdcc::function Print_SetTabSize {
 }
 
 sdcc::function Print_SetTextFont {
-  includes [ "variables/vdp/vdp_var.h" ]
+  includes [ "variables/vdp/vdp_var.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetTextFont(const u8* font, u8 offset);"
   append-to "msxgl.c"
@@ -1801,7 +1857,7 @@ sdcc::function Print_SetTextFont {
 }
 
 sdcc::function Print_SetVRAMFont {
-  includes [ "types/vdp/unit.h" ]
+  includes [ "types/vdp/unit.h", "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_SetVRAMFont(const u8* font, UY y, u8 color, bool trans);"
   append-to "msxgl.c"
@@ -1809,6 +1865,7 @@ sdcc::function Print_SetVRAMFont {
 }
 
 sdcc::function Print_Space {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Space(void);"
   append-to "msxgl.c"
@@ -1816,6 +1873,7 @@ sdcc::function Print_Space {
 }
 
 sdcc::function Print_SplitColor {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_SplitColor(u8 color);"
   append-to "msxgl.c"
@@ -1823,6 +1881,7 @@ sdcc::function Print_SplitColor {
 }
 
 sdcc::function Print_Tab {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "void Print_Tab(void);"
   append-to "msxgl.c"
@@ -1830,6 +1889,7 @@ sdcc::function Print_Tab {
 }
 
 sdcc::function Print_ValidateChar {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_ValidateChar(u8 chr);"
   append-to "msxgl.c"
@@ -1837,11 +1897,30 @@ sdcc::function Print_ValidateChar {
 }
 
 sdcc::function Print_ValidatePattern {
+  includes [ "variables/print/print_var.h" ]
   attributes [ .OPTIONAL ]
   signature "u8 Print_ValidatePattern(u8 chr, const c8** patterns);"
   append-to "msxgl.c"
   contents: .INCLUDE("msxgl/functions/print/Print_ValidatePattern.c")
 }
+
+// rom_mapper.h
+sdcc::function GET_BANK_SEGMENT {
+  includes [ "variables/system/rom_mapper_var.h" ]
+  attributes [ .OPTIONAL ]
+  signature "u16 GET_BANK_SEGMENT(u8 b);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/rom_mapper/GET_BANK_SEGMENT.c")
+}
+
+sdcc::function SET_BANK_SEGMENT {
+  includes [ "variables/system/rom_mapper_var.h" ]
+  attributes [ .OPTIONAL ]
+  signature "void SET_BANK_SEGMENT(u8 b, u16 s);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/rom_mapper/SET_BANK_SEGMENT.c")
+}
+
 
 // string.h
 sdcc::function Char_IsAlpha {
@@ -2191,6 +2270,22 @@ sdcc::function VDP_CommandCustomR36 {
   signature "void VDP_CommandCustomR36(const VDP_Command36* data);"
   append-to "msxgl.c"
   contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandCustomR36.c")
+}
+
+sdcc::function VDP_CommandHMMM {
+  includes [ "variables/vdp/vdp_var.h" ]
+  attributes [ .OPTIONAL ]
+  signature "void VDP_CommandHMMM(u16 sx, u16 sy, u16 dx, u16 dy, u16 nx, u16 ny);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandHMMM.c")
+}
+
+sdcc::function VDP_CommandHMMV {
+  includes [ "variables/vdp/vdp_var.h" ]
+  attributes [ .OPTIONAL ]
+  signature "void VDP_CommandHMMV(u16 dx, u16 dy, u16 nx, u16 ny, u8 col);"
+  append-to "msxgl.c"
+  contents: .INCLUDE("msxgl/functions/vdp/VDP_CommandHMMV.c")
 }
 
 sdcc::function VDP_CommandLINE {
@@ -3193,6 +3288,17 @@ VDP_Sprite g_VDP_Sprite;
 VDP_Command g_VDP_Command;
 u8 g_VDP_REGSAV[28];
 bool g_VDPInitilized = FALSE;
+
+#ifndef MAPPER_BANKS
+#define MAPPER_BANKS 6
+#endif
+u16 g_Bank0Segment[MAPPER_BANKS];
+
+#if (PRINT_USE_MULTIFONT)
+Print_Data* g_PrintData;
+#else
+Print_Data g_PrintData;
+#endif
 ======
   append-to "msxgl.c"
 }
