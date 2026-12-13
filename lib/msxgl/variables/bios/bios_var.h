@@ -17,3 +17,11 @@
 #ifndef g_JIFFY
 #define g_JIFFY (*(volatile u16*)M_JIFFY)
 #endif
+
+#ifndef R_CGTABL
+#define R_CGTABL 0x0004
+#endif
+
+#ifndef g_CGTABL
+#define g_CGTABL (*(const u16*)R_CGTABL)
+#endif

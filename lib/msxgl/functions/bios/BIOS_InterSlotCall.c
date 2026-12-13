@@ -30,7 +30,7 @@ void BIOS_InterSlotCall(u8 slot, u16 addr)
 		push	de
 		pop		ix
 
-		call	R_CALSLT
+		call	0x001C ; R_CALSLT
 
 		ei							// because CALSLT do DI
 		pop		ix

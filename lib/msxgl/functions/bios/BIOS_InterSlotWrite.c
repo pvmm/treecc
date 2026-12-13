@@ -34,7 +34,7 @@ void BIOS_InterSlotWrite(u8 slot, u16 addr, u8 value)
 		ld		l, e
 		ld		h, d
 		ld		e, 0(iy)
-		call	R_WRSLT
+		call	0x0014 ; R_WRSLT
 		pop		iy
 		ei
 	__endasm;

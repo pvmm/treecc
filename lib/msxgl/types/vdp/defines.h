@@ -167,3 +167,10 @@ enum VDP_MODE
 #ifndef VDP_CMD_LINE
 #define VDP_CMD_LINE				0x70
 #endif
+
+#ifndef VDP_CMD_HMMV
+#define VDP_CMD_HMMV				0xC0
+#endif
+#ifndef VDP_CMD_HMMM
+#define VDP_CMD_HMMM				0xD0
+#endif
