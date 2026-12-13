@@ -1110,7 +1110,7 @@ sdcc::function Math_Swap {
 // memory.h
 sdcc::function Mem_Copy {
   attributes [ .OPTIONAL ]
-  signature "void Mem_Copy(const void* src, void* dest, u16 size);"
+  signature "void Mem_Copy(const void* src, void* dest, u16 size) __NAKED;"
   append-to "msxgl.c"
   contents: .INCLUDE("msxgl/functions/memory/Mem_Copy.c")
 }
