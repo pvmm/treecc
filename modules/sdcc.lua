@@ -622,10 +622,10 @@ local function collect_contents(node, function_object)
         end
         local open_guard, close_guard
         if function_object.language == "c" then
-          open_guard = string.format("#ifdef _USED_%s_FUNCTION\n", function_object.name)
+          open_guard = string.format("#ifdef _USED_FUNCTION_%s\n", function_object.name)
           close_guard = "#endif\n"
         else
-          open_guard = string.format(".ifdef _USED_%s_FUNCTION\n", function_object.name)
+          open_guard = string.format(".ifdef _USED_FUNCTION_%s\n", function_object.name)
           close_guard = ".endif\n"
           contents = string.format(".globl %s\n%s", function_object.name, contents)
         end
@@ -1132,8 +1132,8 @@ local function scan_lst_for_used(lst_path)
 
   local found = {}
   for _, function_object in ipairs(functions) do
-    local symbol = string.format("_USED_%s", function_object.name)
-    local macro = string.format("_USED_%s_FUNCTION", function_object.name)
+    local symbol = string.format("_FUNCTION_%s", function_object.name)
+    local macro = string.format("_USED_FUNCTION_%s", function_object.name)
     if not used_symbols[macro] and content:find(symbol, 1, true) then
       used_symbols[macro] = true
       used_symbol_languages[macro] = function_object.language
@@ -1766,12 +1766,12 @@ return {
     end
     table.insert(functions, function_object)
     table.insert(translations,
-      string.format("#define %s _USED_%s", name, name))
+      string.format("#define %s _FUNCTION_%s", name, name))
     for _, attribute in ipairs(function_object.current_attributes) do
       if attribute == ".OPTIONAL" then
         has_optional_function = true
         table.insert(translations_asm,
-          string.format(".define %s /__USED_%s/", name, name))
+          string.format(".define %s /__FUNCTION_%s/", name, name))
         break
       end
     end

@@ -96,11 +96,11 @@ since that would write generated outputs into the source directory.
 * Compilation is triggered by the `sdcc::compile <source-id>` action, not by
   closing the source scope. The generated file is compiled with SDCC into
   `out/<basename>.rel` (no linking). Include directories are passed with `-I`.
-* The generated `out/<basename>.lst` is scanned for `_USED_<name>` symbols.
+* The generated `out/<basename>.lst` is scanned for `_FUNCTION_<name>` symbols.
   A function's language is remembered from its destination path (`append-to` or
   `output-to`): a `.c` path means C, anything else means assembly. Each match
-  produces `#define _USED_<name>_FUNCTION 1` in `out/defs.h` only for C
-  functions and `.define _USED_<name>_FUNCTION /1/` in `out/defs.asm` only for
+  produces `#define _USED_FUNCTION_<name> 1` in `out/defs.h` only for C
+  functions and `.define _USED_FUNCTION_<name> /1/` in `out/defs.asm` only for
   assembly functions, so both kinds of code can test the usage guard.
 
 ### Function scope (`sdcc::function`)
@@ -135,17 +135,17 @@ since that would write generated outputs into the source directory.
   "out/defs.asm"` / `.include "out/translations.asm"` for assembly. Subsequent
   `append-to` writes to the same file append only the function content.
 * When an optional function is registered, `out/translations.asm` is generated
-  with one `.define <name> /__USED_<name>/` line per optional function. The
+  with one `.define <name> /__FUNCTION_<name>/` line per optional function. The
   double underscore matches SDCC's C-to-assembly symbol mangling of
-  `_USED_<name>`.
+  `_FUNCTION_<name>`.
 * Assembly functions emit `.globl <name>` before their label so the symbol is
-  exported to the linker; keyword substitution renames it to `__USED_<name>`.
+  exported to the linker; keyword substitution renames it to `__FUNCTION_<name>`.
 * With `.OPTIONAL`, contents are wrapped in a usage guard:
-  * C: `#ifdef _USED_<name>_FUNCTION` / `#endif`
-  * Assembly: `.ifdef _USED_<name>_FUNCTION` / `.endif`
-  The function name keeps its declared case; only `_USED_` is uppercase.
+  * C: `#ifdef _USED_FUNCTION_<name>` / `#endif`
+  * Assembly: `.ifdef _USED_FUNCTION_<name>` / `.endif`
+  The function name keeps its declared case; only `_FUNCTION_` / `_USED_FUNCTION_` prefixes are uppercase.
 * Each function contributes
-  `#define <name> _USED_<name>` to `out/translations.h`.
+  `#define <name> _FUNCTION_<name>` to `out/translations.h`.
 * `out/defs.h` and `out/translations.h` always begin with `#pragma once`.
   `out/defs.asm` and `out/translations.asm` use equivalent ASxxxx include
   guards (`.ifndef` / `.define` / `.endif`).

@@ -206,17 +206,17 @@ prefixed. `.INCLUDE(...)` content paths are input paths and are not prefixed.
   "out/defs.asm"` / `.include "out/translations.asm"` for assembly). Subsequent
   `append-to` writes to the same file append only the function content.
 * When an optional function is registered, `out/translations.asm` is generated
-  with one `.define <name> /__USED_<name>/` line per optional function. The
-  double underscore matches SDCC's C-to-assembly mangling of `_USED_<name>`.
+  with one `.define <name> /__FUNCTION_<name>/` line per optional function. The
+  double underscore matches SDCC's C-to-assembly mangling of `_FUNCTION_<name>`.
 * Assembly functions emit `.globl <name>` before their label so the symbol is
-  exported to the linker; keyword substitution renames it to `__USED_<name>`.
+  exported to the linker; keyword substitution renames it to `__FUNCTION_<name>`.
 * When `.OPTIONAL` is enabled, the contents are enclosed in a usage guard:
-  * C functions: `#ifdef _USED_<name>_FUNCTION` / `#endif`
-  * Assembly functions: `.ifdef _USED_<name>_FUNCTION` / `.endif`
-  The function name keeps its declared case; only the `_USED_` prefix is
+  * C functions: `#ifdef _USED_FUNCTION_<name>` / `#endif`
+  * Assembly functions: `.ifdef _USED_FUNCTION_<name>` / `.endif`
+  The function name keeps its declared case; only the `_FUNCTION_` / `_USED_FUNCTION_` prefixes are
   uppercase.
 * Each function also contributes the line
-  `#define <name> _USED_<name>` to `out/translations.h`.
+  `#define <name> _FUNCTION_<name>` to `out/translations.h`.
 * `out/defs.h` and `out/translations.h` always begin with `#pragma once`.
   `out/defs.asm` and `out/translations.asm` use equivalent ASxxxx include
   guards (`.ifndef` / `.define` / `.endif`).
@@ -243,11 +243,11 @@ prefixed. `.INCLUDE(...)` content paths are input paths and are not prefixed.
 * Compilation is triggered by the `sdcc::compile <source-id>` action, not by
   closing the source scope. The generated file is compiled with SDCC into
   `out/<basename>.rel` (no linking); include directories are passed with `-I`.
-* The generated `out/<basename>.lst` is scanned for `_USED_<name>` symbols. A
+* The generated `out/<basename>.lst` is scanned for `_FUNCTION_<name>` symbols. A
   function's language is remembered from its `append-to`/`output-to` path: a
   `.c` path means C, anything else means assembly. Each match produces
-  `#define _USED_<name>_FUNCTION 1` in `out/defs.h` only for C functions and
-  `.define _USED_<name>_FUNCTION /1/` in `out/defs.asm` only for assembly
+  `#define _USED_FUNCTION_<name> 1` in `out/defs.h` only for C functions and
+  `.define _USED_FUNCTION_<name> /1/` in `out/defs.asm` only for assembly
   functions.
 
 ### Commands
